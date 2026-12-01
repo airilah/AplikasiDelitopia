@@ -101,13 +101,21 @@ class PaymentService {
     try {
       final response = await _apiClient.post(
         '/esmartlink/cancel/$transactionId',
-        data: {});
+        data: {},
+      );
 
-      if (response['status'] != 'success') {
+      final status = response['status'];
+      final success = response['success'];
+      final isExplicitError = status == 'error' ||
+          status == 'failed' ||
+          status == false ||
+          success == false;
+      if (isExplicitError) {
         throw Exception(response['message'] ?? 'Failed to cancel payment');
       }
     } catch (e) {
-      throw Exception('Failed to cancel payment: $e');
+      final cleanError = e.toString().replaceFirst('Exception: ', '');
+      throw Exception(cleanError);
     }
   }
 }

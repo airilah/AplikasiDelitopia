@@ -1329,7 +1329,10 @@ class _PaymentDetailsViewState extends ConsumerState<PaymentDetailsView> {
             .read(paymentControllerProvider.notifier)
             .cancelPayment(widget.transactionId);
         scaffoldMessenger.showSnackBar(
-          SnackBar(content: Text(tr.get('payment_cancelled_success', lang))),
+          SnackBar(
+            content: Text(tr.get('payment_cancelled_success', lang)),
+            backgroundColor: const Color(0xFF16A34A),
+          ),
         );
         if (mounted) {
           BackButtonWrapper.handleBack(
