@@ -642,7 +642,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
       final baseType = order.orderTypeDisplayFor(lang);
       typeLabel =
           (order.tableNumber != null && order.tableNumber!.trim().isNotEmpty)
-              ? '$baseType • $tablePrefix ${order.tableNumber!.trim()}'
+              ? '$baseType | $tablePrefix ${order.tableNumber!.trim()}'
               : baseType;
       typeColor = const Color(0xFF16A34A);
     }
@@ -1208,7 +1208,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                               [
                                 if (driverModel != null && driverModel.isNotEmpty) driverModel,
                                 if (driverPlate != null && driverPlate.isNotEmpty) driverPlate,
-                              ].join(' • '),
+                              ].join(' | '),
                               style: const TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w600,
@@ -1270,7 +1270,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                               driverPlate: [
                                 if (driverModel != null && driverModel.isNotEmpty) driverModel,
                                 if (driverPlate != null && driverPlate.isNotEmpty) driverPlate,
-                              ].join(' • '),
+                              ].join(' | '),
                             ),
                           ),
                         );
@@ -1496,6 +1496,10 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                     !isLast &&
                     index > 0 &&
                     (steps[index - 1]['done'] as bool);
+                // When the first step (e.g. Menunggu Pembayaran) is active,
+                // animate the red progress line traveling down toward the next step.
+                final showProgressFromFirst =
+                    index == 1 && (steps[0]['active'] as bool);
                 final isConnectorToActive =
                     isDone && !isLast && (steps[index + 1]['active'] as bool);
                 final isConnectorToFinalStatus =
@@ -1602,7 +1606,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           ],
                         ),
                       ),
-                      if (showProgressArrival)
+                      if (showProgressArrival || showProgressFromFirst)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: _TimelineProgressDot(
@@ -3406,12 +3410,14 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
         builder: (ctx, setState) => AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-          contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+          contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
           actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          title: Text(tr.get('cancel_order_btn', lang),
-              style:
-                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text(
+            tr.get('cancel_order_btn', lang),
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -3519,51 +3525,90 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             ),
           ),
           actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(tr.get('no', lang),
-                  style: const TextStyle(
-                      color: Colors.grey, fontWeight: FontWeight.normal)),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final reason = isCustom
-                    ? customReasonController.text.trim()
-                    : selectedReason;
-                if (isCustom && reason.isEmpty) {
-                  Helpers.showSnackbar(
-                      context, tr.get('cancel_reason_prompt', lang),
-                      backgroundColor: Colors.orange);
-                  return;
-                }
-
-                Navigator.pop(ctx);
-                try {
-                  final userId = await ref.read(currentUserIdProvider.future);
-                  await ref
-                      .read(orderControllerProvider.notifier)
-                      .cancelOrder(order.id, userId!, reason);
-
-                  if (!context.mounted) return;
-                  Helpers.showSnackbar(
-                      context, tr.get('order_cancelled_success_msg', lang),
-                      backgroundColor: Colors.green);
-                  ref.invalidate(orderDetailsProvider(widget.orderId));
-                } catch (e) {
-                  if (!context.mounted) return;
-                  Helpers.showSnackbar(
-                      context, '${tr.get('failed_cancel_order_msg', lang)}: $e',
-                      backgroundColor: Colors.red);
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFDD2222),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(ctx),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF475569),
+                      side: const BorderSide(
+                          color: Color(0xFFCBD5E1), width: 1.2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      minimumSize: const Size(0, 38),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      tr.get('no', lang),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              child: Text(isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
-                  style: const TextStyle(color: Colors.white)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      final reason = isCustom
+                          ? customReasonController.text.trim()
+                          : selectedReason;
+                      if (isCustom && reason.isEmpty) {
+                        Helpers.showSnackbar(
+                            context, tr.get('cancel_reason_prompt', lang),
+                            backgroundColor: Colors.orange);
+                        return;
+                      }
+
+                      Navigator.pop(ctx);
+                      try {
+                        final userId =
+                            await ref.read(currentUserIdProvider.future);
+                        await ref
+                            .read(orderControllerProvider.notifier)
+                            .cancelOrder(order.id, userId!, reason);
+
+                        if (!context.mounted) return;
+                        Helpers.showSnackbar(
+                            context, tr.get('order_cancelled_success_msg', lang),
+                            backgroundColor: Colors.green);
+                        ref.invalidate(orderDetailsProvider(widget.orderId));
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        Helpers.showSnackbar(
+                            context,
+                            '${tr.get('failed_cancel_order_msg', lang)}: $e',
+                            backgroundColor: Colors.red);
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFDD2222),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      minimumSize: const Size(0, 38),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -4362,11 +4407,11 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 : null);
 
     final typeAndTableStr = hasValidTable
-        ? '${order.orderTypeDisplayFor(lang)} • ${isIndo ? 'Meja' : 'Table'} ${order.tableNumber!.trim()}'
+        ? '${order.orderTypeDisplayFor(lang)} | ${isIndo ? 'Meja' : 'Table'} ${order.tableNumber!.trim()}'
         : order.orderTypeDisplayFor(lang);
     final customerAndMethodStr =
         (customerName != null && customerName.isNotEmpty)
-            ? '$customerName • $methodStr'
+            ? '$customerName | $methodStr'
             : methodStr;
     final roundingAmount = (order.totalAmount -
             (order.subtotal -
@@ -4519,7 +4564,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                                   textAlign: TextAlign.right,
                                   style: const TextStyle(
                                     fontSize: 10.5,
-                                    fontWeight: FontWeight.w600,
+                                    fontWeight: FontWeight.w500,
                                     color: Color(0xFF0F172A),
                                   ),
                                   maxLines: 1,
