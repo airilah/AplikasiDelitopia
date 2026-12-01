@@ -37,7 +37,7 @@
         "order": 3,
         "visible": true,
         "properties": {
-          "height": 6
+          "height": 14
         }
       },{
         "type": "banner_carousel",

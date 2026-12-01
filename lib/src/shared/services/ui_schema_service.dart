@@ -100,7 +100,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 1,
             'visible': true,
-            'properties': {'height': 2},
+            'properties': {'height': 4},
           },
           {
             'type': 'featured_brands',
@@ -116,7 +116,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 3,
             'visible': true,
-            'properties': {'height': 6},
+            'properties': {'height': 14},
           },
           {
             'type': 'banner_carousel',

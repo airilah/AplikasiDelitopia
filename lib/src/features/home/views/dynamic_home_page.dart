@@ -110,7 +110,7 @@ class _DynamicHomePageState extends ConsumerState<DynamicHomePage> {
                         // Previously: 400 lines of inline widget code.
                         HomeHeaderWidget(isGuest: isGuest),
 
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 22),
 
                         ...sections
                             .where((section) => section.visible)
