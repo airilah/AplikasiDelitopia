@@ -4368,7 +4368,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
         (customerName != null && customerName.isNotEmpty)
             ? '$customerName • $methodStr'
             : methodStr;
-    final totalSavings = order.totalPromoSavings + order.discount;
     final roundingAmount = (order.totalAmount -
             (order.subtotal -
                 order.discount +
@@ -4661,42 +4660,17 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           ),
                           const SizedBox(height: 6),
                           Center(
-                            child: Text.rich(
-                              TextSpan(
-                                children: [
-                                  if (totalSavings > 0) ...[
-                                    TextSpan(
-                                      text: isIndo
-                                          ? 'Hemat Rp ${Helpers.formatNumber(totalSavings)}'
-                                          : 'Saved Rp ${Helpers.formatNumber(totalSavings)}',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.green.shade700,
-                                      ),
-                                    ),
-                                    const TextSpan(
-                                      text: ' • ',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: Color(0xFF94A3B8),
-                                      ),
-                                    ),
-                                  ],
-                                  TextSpan(
-                                    text: isIndo
-                                        ? 'Terima kasih atas pesanan Anda!'
-                                        : 'Thank you for your order!',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: Color(0xFF475569),
-                                      fontWeight: FontWeight.w500,
-                                      fontStyle: FontStyle.italic,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            child: Text(
+                              isIndo
+                                  ? 'Terima kasih atas pesanan Anda!'
+                                  : 'Thank you for your order!',
                               textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Color(0xFF475569),
+                                fontWeight: FontWeight.w500,
+                                fontStyle: FontStyle.italic,
+                              ),
                             ),
                           ),
                         ],
