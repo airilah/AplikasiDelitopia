@@ -1619,7 +1619,7 @@ class _MenuViewState extends ConsumerState<MenuView> {
                   child: ListView.builder(
                     shrinkWrap: true,
                     itemCount: sortedBranches.length,
-                    itemBuilder: (context, index) {
+                    itemBuilder: (itemCtx, index) {
                       final item = sortedBranches[index];
                       final b = item.branch;
                       final isSelected = b.id.toString() ==
@@ -1651,14 +1651,62 @@ class _MenuViewState extends ConsumerState<MenuView> {
                                         : BorderSide(color: Colors.grey.shade200)),
                               ),
                               child: InkWell(
-                                onTap: () {
+                                onTap: () async {
+                                  if (isSelected) {
+                                    Navigator.pop(ctx);
+                                    return;
+                                  }
+
+                                  try {
+                                    final cart =
+                                        await ref.read(cartProvider.future);
+                                    final cartBranchId = cart.branchId;
+                                    if (cart.items.isNotEmpty &&
+                                        cartBranchId != null &&
+                                        cartBranchId != b.id) {
+                                      if (!mounted) return;
+                                      final shouldClear =
+                                          await AppDialog.showConfirm(
+                                        context: this.context,
+                                        title: tr.get(
+                                            'change_branch_dialog_title', lang),
+                                        message: tr.get(
+                                            'change_branch_dialog_desc', lang),
+                                        confirmText:
+                                            tr.get('yes_clear_cart', lang),
+                                        cancelText: tr.get('cancel', lang),
+                                        type: AppDialogType.danger,
+                                      );
+
+                                      if (shouldClear != true) {
+                                        return;
+                                      }
+
+                                      await ref
+                                          .read(cartControllerProvider.notifier)
+                                          .clearCart();
+                                      ref.invalidate(cartProvider);
+                                      if (mounted) {
+                                        Helpers.showWarning(this.context,
+                                            tr.get('cart_cleared', lang));
+                                      }
+                                    }
+                                  } catch (_) {
+                                    // Proceed with branch switch if cart read fails
+                                  }
+
+                                  if (!mounted) return;
                                   setState(() {
                                     _activeBranchId = b.id.toString();
                                   });
-                                  ref.read(selectedBranchProvider.notifier).state = b;
-                                  Navigator.pop(ctx);
+                                  ref
+                                      .read(selectedBranchProvider.notifier)
+                                      .state = b;
+                                  if (ctx.mounted) {
+                                    Navigator.pop(ctx);
+                                  }
                                   Helpers.showCustomAlert(
-                                    context,
+                                    this.context,
                                     lang == AppLanguage.indonesia
                                         ? 'Outlet diubah ke ${b.outlet}'
                                         : 'Outlet changed to ${b.outlet}',

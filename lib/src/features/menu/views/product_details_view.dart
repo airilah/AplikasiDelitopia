@@ -967,12 +967,15 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
 
       await _syncSelectedBranch(targetBranchId, product);
 
+      final isSwitchedBranch =
+          product.branchesId != null && product.branchesId != targetBranchId;
+
       final request = AddToCartRequest(
-        branchMenuItemId: product.branchMenuItemId,
+        branchMenuItemId: isSwitchedBranch ? null : product.branchMenuItemId,
         templateCode: (product.templateCode != null && product.templateCode!.isNotEmpty)
             ? product.templateCode
             : product.code,
-        menuId: product.id > 0 ? product.id : null,
+        menuId: isSwitchedBranch ? null : (product.id > 0 ? product.id : null),
         quantity: _quantity,
         notes: _notesController.text.trim().isEmpty
             ? null
@@ -1286,7 +1289,7 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                       child: ListView.builder(
                         shrinkWrap: true,
                         itemCount: sortedBranches.length,
-                        itemBuilder: (context, index) {
+                        itemBuilder: (itemCtx, index) {
                           final item = sortedBranches[index];
                           final branch = item.branch;
                           final isSelected = branch.id ==
@@ -1318,7 +1321,17 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                                             : BorderSide(color: Colors.grey.shade200)),
                                   ),
                                   child: InkWell(
-                                    onTap: () {
+                                    onTap: () async {
+                                      if (isSelected) {
+                                        Navigator.pop(ctx);
+                                        return;
+                                      }
+                                      final canSwitch =
+                                          await _confirmBranchChangeIfNeeded(
+                                              branch.id);
+                                      if (!canSwitch || !mounted) {
+                                        return;
+                                      }
                                       setState(() {
                                         _activeBranch = branch;
                                         _activeBranchDistance =
@@ -1326,9 +1339,14 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                                                 ? null
                                                 : item.distance;
                                       });
-                                      Navigator.pop(ctx);
+                                      await _syncSelectedBranch(
+                                          branch.id, product);
+                                      if (ctx.mounted) {
+                                        Navigator.pop(ctx);
+                                      }
+                                      if (!mounted) return;
                                       Helpers.showCustomAlert(
-                                        context,
+                                        this.context,
                                         lang == AppLanguage.indonesia
                                             ? 'Cabang diubah ke ${branch.outlet}'
                                             : 'Branch changed to ${branch.outlet}',
