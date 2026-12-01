@@ -4683,39 +4683,44 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                               opacity: 0.16,
                               child: Transform.rotate(
                                 angle: -0.21, // ~ -12 degrees
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: stampColor,
-                                      width: 2.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 3),
+                                        horizontal: 10, vertical: 3),
                                     decoration: BoxDecoration(
                                       border: Border.all(
                                         color: stampColor,
-                                        width: 1.2,
+                                        width: 2.2,
                                       ),
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.circular(7),
                                     ),
-                                    child: Text(
-                                      order.isPaymentPaid
-                                          ? (isIndo
-                                              ? '★  L U N A S  ★'
-                                              : '★  P A I D  ★')
-                                          : (isIndo
-                                              ? 'BELUM LUNAS'
-                                              : 'UNPAID'),
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 3.0,
-                                        color: stampColor,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: stampColor,
+                                          width: 1.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        order.isPaymentPaid
+                                            ? (isIndo
+                                                ? '★ LUNAS ★'
+                                                : '★ PAID ★')
+                                            : (isIndo
+                                                ? 'BELUM LUNAS'
+                                                : 'UNPAID'),
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 2.5,
+                                          color: stampColor,
+                                        ),
                                       ),
                                     ),
                                   ),
