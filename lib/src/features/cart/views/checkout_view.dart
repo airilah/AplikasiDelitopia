@@ -1318,9 +1318,61 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _buildSectionHeader(tr.get('order_summary', lang)),
                     const SizedBox(height: 10),
-                    _buildSummaryRow(tr.get('subtotal', lang), cart.subtotal),
-                    if (_selectedVoucherId != null && _selectedVoucherDiscount != null && _selectedVoucherDiscount! > 0)
-                      _buildSummaryRow(tr.get('voucher_discount', lang), -_selectedVoucherDiscount!.roundToDouble(), isDiscount: true),
+                    ...() {
+                      final promoSavings = cart.totalPromoSavings;
+                      final voucherDisc = (_selectedVoucherId != null &&
+                              _selectedVoucherDiscount != null &&
+                              _selectedVoucherDiscount! > 0)
+                          ? _selectedVoucherDiscount!.roundToDouble()
+                          : 0.0;
+                      final totalSavings = promoSavings + voucherDisc;
+                      final isIndo = lang == AppLanguage.indonesia;
+                      return [
+                        if (totalSavings > 0)
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6.5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF0FDF4),
+                              borderRadius: BorderRadius.circular(8),
+                              border:
+                                  Border.all(color: const Color(0xFFBBF7D0)),
+                            ),
+                            child: Row(
+                              children: [
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    isIndo
+                                        ? '🎉 Kamu hemat Rp ${Helpers.formatNumber(totalSavings)} pada pesanan ini!'
+                                        : '🎉 You saved Rp ${Helpers.formatNumber(totalSavings)} on this order!',
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF15803D),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        _buildSummaryRow(
+                            tr.get('subtotal', lang), cart.originalSubtotal),
+                        if (promoSavings > 0)
+                          _buildSummaryRow(
+                            isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
+                            -promoSavings,
+                            isDiscount: true,
+                          ),
+                        if (voucherDisc > 0)
+                          _buildSummaryRow(
+                            isIndo ? 'Diskon Voucher' : 'Voucher Discount',
+                            -voucherDisc,
+                            isDiscount: true,
+                          ),
+                      ];
+                    }(),
                     _buildSummaryRow(
                       tr.get('service', lang),
                       pricing.service,

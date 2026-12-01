@@ -84,6 +84,19 @@ class Cart {
 
   double get subtotal => items.fold(0, (sum, item) => sum + item.subtotal);
 
+  double get totalPromoSavings => items.fold(
+        0.0,
+        (sum, item) =>
+            sum +
+            ((item.hasPromo &&
+                    item.originalPrice != null &&
+                    item.originalPrice! > item.price)
+                ? (item.originalPrice! - item.price) * item.quantity
+                : 0.0),
+      );
+
+  double get originalSubtotal => subtotal + totalPromoSavings;
+
   double get service =>
       (subtotal * 0.05).roundToDouble(); // 5% service (matches POS order)
 

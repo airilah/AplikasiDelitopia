@@ -2699,7 +2699,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         child: Column(
           children: [
-            if (order.totalPromoSavings > 0) ...[
+            if ((order.totalPromoSavings + order.discount) > 0) ...[
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6.5),
@@ -2714,8 +2714,8 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                     Expanded(
                       child: Text(
                         isIndo
-                            ? '🎉 Kamu hemat Rp ${Helpers.formatNumber(order.totalPromoSavings)} pada pesanan ini!'
-                            : '🎉 You saved Rp ${Helpers.formatNumber(order.totalPromoSavings)} on this order!',
+                            ? '🎉 Kamu hemat Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} pada pesanan ini!'
+                            : '🎉 You saved Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} on this order!',
                         style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
@@ -2727,10 +2727,19 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 ),
               ),
             ],
-            _paymentRow('Subtotal', order.subtotal),
+            _paymentRow('Subtotal', order.subtotal + order.totalPromoSavings),
+            if (order.totalPromoSavings > 0)
+              _paymentRow(
+                isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
+                -order.totalPromoSavings,
+                isDiscount: true,
+              ),
             if (order.discount > 0)
-              _paymentRow(isIndo ? 'Diskon' : 'Discount', -order.discount,
-                  isDiscount: true),
+              _paymentRow(
+                isIndo ? 'Diskon Voucher' : 'Voucher Discount',
+                -order.discount,
+                isDiscount: true,
+              ),
             _paymentRow(
               isIndo ? 'Layanan' : 'Service Fee',
               order.service,
@@ -4526,8 +4535,19 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           )),
                       const Divider(
                           height: 18, color: Color(0xFFCBD5E1), thickness: 1),
-                      _receiptTotalRow('Subtotal',
-                          'Rp ${Helpers.formatNumber(order.subtotal)}'),
+                      _receiptTotalRow(
+                          'Subtotal',
+                          'Rp ${Helpers.formatNumber(order.subtotal + order.totalPromoSavings)}'),
+                      if (order.totalPromoSavings > 0)
+                        _receiptTotalRow(
+                            isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
+                            '-Rp ${Helpers.formatNumber(order.totalPromoSavings)}',
+                            isDiscount: true),
+                      if (order.discount > 0)
+                        _receiptTotalRow(
+                            isIndo ? 'Diskon Voucher' : 'Voucher Discount',
+                            '-Rp ${Helpers.formatNumber(order.discount)}',
+                            isDiscount: true),
                       _receiptTotalRow(isIndo ? 'Biaya Layanan' : 'Service Fee',
                           'Rp ${Helpers.formatNumber(order.service)}'),
                       _receiptTotalRow(isIndo ? 'Pajak' : 'Tax',
@@ -4536,10 +4556,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                         _receiptTotalRow(
                             isIndo ? 'Ongkos Kirim' : 'Delivery Fee',
                             'Rp ${Helpers.formatNumber(order.deliveryFee)}'),
-                      if (order.discount > 0)
-                        _receiptTotalRow(isIndo ? 'Diskon Promo' : 'Discount',
-                            '-Rp ${Helpers.formatNumber(order.discount)}',
-                            isDiscount: true),
                       if ((order.totalAmount -
                                   (order.subtotal -
                                       order.discount +
@@ -4575,13 +4591,13 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           ),
                         ],
                       ),
-                      if (order.totalPromoSavings > 0) ...[
+                      if ((order.totalPromoSavings + order.discount) > 0) ...[
                         const SizedBox(height: 6),
                         Center(
                           child: Text(
                             isIndo
-                                ? '* Total Hemat Promo: Rp ${Helpers.formatNumber(order.totalPromoSavings)} *'
-                                : '* Total Promo Savings: Rp ${Helpers.formatNumber(order.totalPromoSavings)} *',
+                                ? '* Total Hemat: Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} *'
+                                : '* Total Savings: Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} *',
                             style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
