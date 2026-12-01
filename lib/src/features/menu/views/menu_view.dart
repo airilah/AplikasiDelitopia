@@ -1163,11 +1163,11 @@ class _MenuViewState extends ConsumerState<MenuView> {
     final width = MediaQuery.of(context).size.width;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     if (textScale >= 1.2 || width < 360) {
-      return 0.60;
+      return 0.54;
     } else if (textScale > 1.05 || width <= 375) {
-      return 0.62;
+      return 0.56;
     }
-    return 0.64;
+    return 0.58;
   }
 
   Widget _buildSmartMenuProductCard(
@@ -1219,7 +1219,7 @@ class _MenuViewState extends ConsumerState<MenuView> {
             children: [
               // Photo with optional Badge (Menu Baru & Populer)
               AspectRatio(
-                aspectRatio: 1.2,
+                aspectRatio: 1.0,
                 child: Container(
                   decoration: const BoxDecoration(
                     color: Colors.white,
