@@ -2,7 +2,7 @@ name: delitopia_v2
 description: "Enhanced Delitopia food ordering app with beautiful UI"
 publish_to: 'none'
 
-version: 2.1.8+31
+version: 2.1.9+32
 
 environment:
   sdk: '>=3.5.0 <4.0.0'
