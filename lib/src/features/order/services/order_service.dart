@@ -41,6 +41,15 @@ class OrderService {
     }
   }
 
+  /// Excludes phantom QRIS orders that failed at the payment gateway before any QR code was ever issued.
+  bool _isPreQrisGatewayFailure(Order order) {
+    final isQris = order.paymentMethod.toUpperCase().trim() == 'QRIS';
+    final hasQr = order.pgQrString != null && order.pgQrString!.trim().isNotEmpty;
+    final isFailedPayment = order.paymentStatus.toLowerCase().trim() == 'failed';
+    final isCancelledOrFailed = order.isCancelled || order.status == OrderStatus.paymentFailed;
+    return isQris && !hasQr && isFailedPayment && isCancelledOrFailed;
+  }
+
   /// Get order history for a user (all orders including expired/failed)
   Future<List<Order>> getOrderHistory(int userId) async {
     try {
@@ -72,7 +81,9 @@ class OrderService {
             }
           }
         }
-        return _sortNewestFirst(list.where((order) => order.isTerminal));
+        return _sortNewestFirst(
+          list.where((order) => order.isTerminal && !_isPreQrisGatewayFailure(order)),
+        );
       }
 
       // Return empty list if no orders found (not an error)
@@ -195,7 +206,9 @@ class OrderService {
             }
           }
         }
-        return _sortNewestFirst(list.where((order) => order.isActive));
+        return _sortNewestFirst(
+          list.where((order) => order.isActive && !_isPreQrisGatewayFailure(order)),
+        );
       }
 
       // Return empty list if no orders found
@@ -243,7 +256,9 @@ class OrderService {
             }
           }
         }
-        return _sortNewestFirst(list.where((order) => order.isTerminal || !order.isActive));
+        return _sortNewestFirst(
+          list.where((order) => (order.isTerminal || !order.isActive) && !_isPreQrisGatewayFailure(order)),
+        );
       }
 
       // Return empty list if no orders found
