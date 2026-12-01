@@ -178,7 +178,7 @@ class ProfileView extends ConsumerWidget {
                 title: tr.get('phone_not_verified', lang),
                 subtitle: tr.get('phone_not_verified_sub', lang),
                 actionLabel: tr.get('add_phone_number', lang),
-                onTap: () => context.go(AppRouter.addPhoneNumber),
+                onTap: () => context.push(AppRouter.addPhoneNumber),
                 onDismiss: () {
                   ref.read(dismissedProfileCardsProvider.notifier).update(
                     (set) => {...set, 'phone'},
@@ -194,7 +194,7 @@ class ProfileView extends ConsumerWidget {
                 title: tr.get('email_not_verified', lang),
                 subtitle: tr.get('email_not_verified_sub', lang),
                 actionLabel: tr.get('verify_email', lang),
-                onTap: () => context.go(AppRouter.emailVerification),
+                onTap: () => context.push(AppRouter.emailVerification),
                 onDismiss: () {
                   ref.read(dismissedProfileCardsProvider.notifier).update(
                     (set) => {...set, 'email'},
@@ -234,7 +234,7 @@ class ProfileView extends ConsumerWidget {
                   // Slim Points Card
                   Expanded(
                     child: AnimatedCard(
-                      onTap: () => context.go('${AppRouter.vouchers}?tab=2'),
+                      onTap: () => context.push('${AppRouter.vouchers}?tab=2'),
                       child: Container(
                         height: 70,
                         padding: const EdgeInsets.all(12),
@@ -304,7 +304,7 @@ class ProfileView extends ConsumerWidget {
                   // Slim Member QR Card
                   Expanded(
                     child: AnimatedCard(
-                      onTap: () => context.go(AppRouter.memberQr),
+                      onTap: () => context.push(AppRouter.memberQr),
                       child: Container(
                         height: 70,
                         padding: const EdgeInsets.all(12),
@@ -400,7 +400,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.person_outline_rounded,
                       title: tr.get('edit_profile', lang),
                       subtitle: tr.get('edit_profile_sub', lang),
-                      onTap: () => context.go(AppRouter.editProfile),
+                      onTap: () => context.push(AppRouter.editProfile),
                     ),
                     const Divider(height: 1, indent: 60, endIndent: 16),
                     _buildMenuItem(
@@ -408,7 +408,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.receipt_long_outlined,
                       title: tr.get('order_history', lang),
                       subtitle: tr.get('order_history_sub', lang),
-                      onTap: () => context.go(AppRouter.orderHistory),
+                      onTap: () => context.go('${AppRouter.navigation}?index=3'),
                     ),
                     const Divider(height: 1, indent: 60, endIndent: 16),
                     _buildMenuItem(
@@ -416,7 +416,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.location_on_outlined,
                       title: tr.get('addresses', lang),
                       subtitle: tr.get('addresses_sub', lang),
-                      onTap: () => context.go(AppRouter.addressList),
+                      onTap: () => context.push(AppRouter.addressList),
                     ),
                     const Divider(height: 1, indent: 60, endIndent: 16),
                     _buildMenuItem(
@@ -424,14 +424,14 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.card_giftcard_outlined,
                       title: tr.get('vouchers_rewards', lang),
                       subtitle: tr.get('vouchers_rewards_sub', lang),
-                      onTap: () => context.go(AppRouter.vouchers),
+                      onTap: () => context.push(AppRouter.vouchers),
                     ),
                     _buildMenuItem(
                       context,
                       icon: Icons.favorite_outline_rounded,
                       title: tr.get('favorites', lang),
                       subtitle: tr.get('favorites_sub', lang),
-                      onTap: () => context.go(AppRouter.favorites),
+                      onTap: () => context.push(AppRouter.favorites),
                       trailing: ref.watch(favoritesProvider).when(
                         data: (favs) => favs.isNotEmpty
                             ? Container(
@@ -460,7 +460,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.notifications_outlined,
                       title: tr.get('notifications', lang),
                       subtitle: tr.get('notifications_sub', lang),
-                      onTap: () => context.go(AppRouter.notifications),
+                      onTap: () => context.push(AppRouter.notifications),
                     ),
                   ],
                 ),
@@ -491,7 +491,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.help_outline_rounded,
                       title: tr.get('help_center', lang),
                       subtitle: tr.get('help_center_sub', lang),
-                      onTap: () => context.go(AppRouter.helpCenter),
+                      onTap: () => context.push(AppRouter.helpCenter),
                     ),
                     const Divider(height: 1, indent: 60, endIndent: 16),
                     _buildMenuItem(
@@ -499,7 +499,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.info_outline_rounded,
                       title: tr.get('about_us', lang),
                       subtitle: tr.get('about_us_sub', lang),
-                      onTap: () => context.go(AppRouter.aboutUs),
+                      onTap: () => context.push(AppRouter.aboutUs),
                     ),
                     const Divider(height: 1, indent: 60, endIndent: 16),
                     _buildMenuItem(
@@ -507,7 +507,7 @@ class ProfileView extends ConsumerWidget {
                       icon: Icons.privacy_tip_outlined,
                       title: tr.get('privacy_policy', lang),
                       subtitle: tr.get('privacy_policy_sub', lang),
-                      onTap: () => context.go(AppRouter.privacyPolicy),
+                      onTap: () => context.push(AppRouter.privacyPolicy),
                     ),
                   ],
                 ),
@@ -626,7 +626,7 @@ class ProfileView extends ConsumerWidget {
                             Icons.settings_outlined,
                             color: Colors.white,
                           ),
-                          onPressed: () => context.go(AppRouter.settings),
+                          onPressed: () => context.push(AppRouter.settings),
                         ),
                       ],
                     ),
@@ -666,7 +666,7 @@ class ProfileView extends ConsumerWidget {
                 InkWell(
                   onTap: hasPhone
                       ? null
-                      : () => context.go(AppRouter.addPhoneNumber),
+                      : () => context.push(AppRouter.addPhoneNumber),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 1),

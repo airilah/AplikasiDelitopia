@@ -80,12 +80,9 @@ class AboutUsView extends ConsumerWidget {
         Container(
           width: 112,
           height: 112,
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFDD2222), Color(0xFFFF6B35)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: const Color(0xFFDD2222),
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
@@ -95,10 +92,9 @@ class AboutUsView extends ConsumerWidget {
               ),
             ],
           ),
-          child: const Icon(
-            Icons.restaurant_menu_rounded,
-            size: 56,
-            color: Colors.white,
+          child: Image.asset(
+            'assets/images/logo.png',
+            fit: BoxFit.contain,
           ),
         ),
         const SizedBox(height: 18),
