@@ -211,6 +211,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
   AnimationController? _timelineProgressController;
   Animation<double>? _timelineProgressAnimation;
   bool _isTimelineExpanded = false;
+  bool _isOrderItemsExpanded = false;
   bool _hasCheckedRatePrompt = false;
 
   void _checkAndShowRateDialog(Order order) {
@@ -414,8 +415,52 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                       ? 'Item Pesanan'
                       : 'Ordered Items'),
                   const SizedBox(height: 6),
-                  ...order.items
+                  ...(_isOrderItemsExpanded || order.items.length <= 1
+                          ? order.items
+                          : order.items.take(1))
                       .map((item) => _buildOrderItem(context, item, order)),
+                  if (order.items.length > 1)
+                    Center(
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            _isOrderItemsExpanded = !_isOrderItemsExpanded;
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(6),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 4, horizontal: 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _isOrderItemsExpanded
+                                    ? (lang == AppLanguage.english
+                                        ? 'Show less'
+                                        : 'Tampilkan lebih sedikit')
+                                    : (lang == AppLanguage.english
+                                        ? 'See ${order.items.length - 1} more ${order.items.length - 1 > 1 ? 'items' : 'item'}'
+                                        : 'Lihat ${order.items.length - 1} menu lainnya'),
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFFDD2222),
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              Icon(
+                                _isOrderItemsExpanded
+                                    ? Icons.keyboard_arrow_up_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
+                                size: 16,
+                                color: const Color(0xFFDD2222),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
 
                   const SizedBox(height: 12),
 
@@ -2830,9 +2875,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
         actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
         title: Row(
           children: [
-            const Icon(Icons.info_outline_rounded,
-                size: 20, color: Color(0xFFDD2222)),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
@@ -2841,6 +2883,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF111827),
                 ),
+                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -2852,6 +2895,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             height: 1.45,
             color: Color(0xFF374151),
           ),
+          textAlign: TextAlign.center,
         ),
         actions: [
           SizedBox(

@@ -459,10 +459,10 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
     if (cart.items.isEmpty) return const SizedBox.shrink();
 
     final isEn = lang == AppLanguage.english;
-    final displayItems = _isOrderItemsExpanded || cart.items.length <= 2
+    final displayItems = _isOrderItemsExpanded || cart.items.length <= 1
         ? cart.items
-        : cart.items.take(2).toList();
-    final remainingCount = cart.items.length - 2;
+        : cart.items.take(1).toList();
+    final remainingCount = cart.items.length - 1;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -586,7 +586,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
             ),
           );
         }),
-        if (cart.items.length > 2)
+        if (cart.items.length > 1)
           Center(
             child: InkWell(
               onTap: () {
@@ -603,7 +603,9 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                     Text(
                       _isOrderItemsExpanded
                           ? (isEn ? 'Show less' : 'Tampilkan lebih sedikit')
-                          : (isEn ? 'See $remainingCount more items' : 'Lihat $remainingCount menu lainnya'),
+                          : (isEn
+                              ? 'See $remainingCount more ${remainingCount > 1 ? 'items' : 'item'}'
+                              : 'Lihat $remainingCount menu lainnya'),
                       style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
@@ -2086,9 +2088,6 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
         actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
         title: Row(
           children: [
-            const Icon(Icons.info_outline_rounded,
-                size: 20, color: Color(0xFFDD2222)),
-            const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
@@ -2097,6 +2096,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF111827),
                 ),
+                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -2108,6 +2108,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
             height: 1.45,
             color: Color(0xFF374151),
           ),
+          textAlign: TextAlign.center,
         ),
         actions: [
           SizedBox(
