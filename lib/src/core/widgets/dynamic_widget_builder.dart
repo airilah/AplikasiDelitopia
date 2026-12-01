@@ -1069,8 +1069,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
               crossAxisCount: columns,
               childAspectRatio:
                   MediaQuery.textScalerOf(context).scale(1.0) > 1.05
-                      ? 0.60
-                      : 0.63,
+                      ? 0.56
+                      : 0.59,
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
             ),
@@ -1214,16 +1214,16 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
           mainAxisSize: MainAxisSize.min,
           children: [
             AspectRatio(
-              aspectRatio: 1.1,
+              aspectRatio: 1.0,
               child: Stack(
                 children: [
                   Container(
                     width: double.infinity,
                     height: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
                       borderRadius:
-                          const BorderRadius.vertical(top: Radius.circular(16)),
+                          BorderRadius.vertical(top: Radius.circular(16)),
                     ),
                     child: ClipRRect(
                       borderRadius:
@@ -1232,11 +1232,11 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
                         imageUrl: product.image ?? '',
                         width: double.infinity,
                         height: double.infinity,
-                        fit: BoxFit.cover,
+                        fit: BoxFit.contain,
                         heroTag: 'product_photo_${product.id}',
                         borderRadius:
                             const BorderRadius.vertical(top: Radius.circular(16)),
-                        placeholderColor: Colors.grey.shade100,
+                        placeholderColor: Colors.white,
                       ),
                     ),
                   ),
