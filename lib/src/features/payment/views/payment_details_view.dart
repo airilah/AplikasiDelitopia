@@ -420,9 +420,7 @@ class _PaymentDetailsViewState extends ConsumerState<PaymentDetailsView> {
                 final orderNumber = order.orderNumber.isNotEmpty
                     ? order.orderNumber
                     : widget.transactionId;
-                final merchantName = (order.branchName.trim().isNotEmpty)
-                    ? 'DELITOPIA - ${order.branchName.toUpperCase()}'
-                    : 'DELITOPIA';
+                const merchantName = 'DELITOPIA';
 
                 final effectiveQr = (inquiry.qrString != null &&
                         inquiry.qrString!.isNotEmpty)
@@ -1262,17 +1260,64 @@ class _PaymentDetailsViewState extends ConsumerState<PaymentDetailsView> {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(tr.get('cancel_payment_title', lang)),
-        content: Text(tr.get('cancel_payment_confirm', lang)),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+        contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        title: Text(
+          tr.get('cancel_payment_title', lang),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+            color: Color(0xFF0F172A),
+          ),
+        ),
+        content: Text(
+          tr.get('cancel_payment_confirm', lang),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 13,
+            color: Color(0xFF334155),
+            height: 1.4,
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(tr.get('no', lang)),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              minimumSize: const Size(0, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              tr.get('no', lang),
+              style: const TextStyle(
+                fontSize: 13,
+                color: Colors.grey,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
-          TextButton(
+          ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: Text(tr.get('yes_cancel', lang)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFDD2222),
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              minimumSize: const Size(0, 36),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: Text(
+              tr.get('yes_cancel', lang),
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
           ),
         ],
       ),
