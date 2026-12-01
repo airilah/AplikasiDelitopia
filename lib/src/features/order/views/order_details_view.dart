@@ -4341,9 +4341,11 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
     final isIndo = lang == AppLanguage.indonesia;
     final orderCode =
         order.orderNumber.isNotEmpty ? order.orderNumber : '#${order.id}';
+    final orderCodeDisplay =
+        orderCode.startsWith('#') ? orderCode : '#$orderCode';
     final localCreated = order.createdAt.toLocal();
-    final dateStr =
-        '${localCreated.day.toString().padLeft(2, '0')}/${localCreated.month.toString().padLeft(2, '0')}/${localCreated.year} ${localCreated.hour.toString().padLeft(2, '0')}:${localCreated.minute.toString().padLeft(2, '0')} WIB';
+    final shortDateStr =
+        '${localCreated.day.toString().padLeft(2, '0')}/${localCreated.month.toString().padLeft(2, '0')}/${(localCreated.year % 100).toString().padLeft(2, '0')} ${localCreated.hour.toString().padLeft(2, '0')}:${localCreated.minute.toString().padLeft(2, '0')}';
     final hasValidTable = order.isDineIn &&
         order.tableNumber != null &&
         order.tableNumber!.trim().isNotEmpty &&
@@ -4359,25 +4361,44 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 ? currentUserName.trim()
                 : null);
 
+    final typeAndTableStr = hasValidTable
+        ? '${order.orderTypeDisplayFor(lang)} • ${isIndo ? 'Meja' : 'Table'} ${order.tableNumber!.trim()}'
+        : order.orderTypeDisplayFor(lang);
+    final customerAndMethodStr =
+        (customerName != null && customerName.isNotEmpty)
+            ? '$customerName • $methodStr'
+            : methodStr;
+    final totalSavings = order.totalPromoSavings + order.discount;
+    final roundingAmount = (order.totalAmount -
+            (order.subtotal -
+                order.discount +
+                order.service +
+                order.tax +
+                order.deliveryFee))
+        .round();
+    final stampColor = order.isPaymentPaid
+        ? const Color(0xFF16A34A)
+        : const Color(0xFFD97706);
+
     final receiptKey = GlobalKey();
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        titlePadding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        titlePadding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14),
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFEBEE),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Icon(Icons.receipt_long_rounded,
-                  color: Color(0xFFDD2222), size: 20),
+                  color: Color(0xFFDD2222), size: 18),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -4385,7 +4406,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 isIndo ? 'E-Struk Resmi Transaksi' : 'Official E-Receipt',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: 14.5,
                   color: Color(0xFF0F172A),
                 ),
               ),
@@ -4397,280 +4418,336 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               RepaintBoundary(
                 key: receiptKey,
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
                     borderRadius: BorderRadius.circular(12),
                     border:
-                        Border.all(color: const Color(0xFFCBD5E1), width: 1.2),
+                        Border.all(color: const Color(0xFFCBD5E1), width: 1.1),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Stack(
+                    alignment: Alignment.center,
                     children: [
-                      Center(
-                        child: Text(
-                          order.branchName.toUpperCase(),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14,
-                            color: Color(0xFF0F172A),
-                            letterSpacing: 0.5,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      if (order.branchAddress != null &&
-                          order.branchAddress!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 3),
-                        Center(
-                          child: Text(
-                            order.branchAddress!.trim(),
-                            style: const TextStyle(
-                              fontSize: 10.5,
-                              color: Color(0xFF334155),
-                              fontWeight: FontWeight.w500,
-                              height: 1.3,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: Text(
+                              order.branchName.toUpperCase(),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 13.5,
+                                color: Color(0xFF0F172A),
+                                letterSpacing: 0.5,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                           ),
-                        ),
-                      ],
-                      const Divider(
-                          height: 18, color: Color(0xFFCBD5E1), thickness: 1),
-                      _receiptInfoRow(isIndo ? 'ID Pesanan' : 'Order ID', orderCode),
-                      _receiptInfoRow(isIndo ? 'Waktu' : 'Date', dateStr),
-                      _receiptInfoRow(
-                          isIndo ? 'Tipe' : 'Type',
-                          order.orderTypeDisplayFor(lang)),
-                      if (hasValidTable)
-                        _receiptInfoRow(
-                            isIndo ? 'Meja' : 'Table', order.tableNumber!),
-                      if (customerName != null && customerName.isNotEmpty)
-                        _receiptInfoRow(
-                            isIndo ? 'Pelanggan' : 'Customer', customerName),
-                      if (order.isDelivery &&
-                          order.deliveryAddress != null &&
-                          order.deliveryAddress!.trim().isNotEmpty)
-                        _receiptInfoRow(
-                            isIndo ? 'Alamat Kirim' : 'Delivery Address',
-                            order.deliveryAddress!.trim()),
-                      _receiptInfoRow(isIndo ? 'Metode' : 'Payment', methodStr),
-                      const Divider(
-                          height: 18, color: Color(0xFFCBD5E1), thickness: 1),
-                      Text(
-                        isIndo ? 'Rincian Menu:' : 'Items Breakdown:',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                          color: Color(0xFF0F172A),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                      ...order.items.map((item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 5),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${item.quantity}x ${item.productName}',
-                                    style: const TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1E293B),
-                                    ),
-                                  ),
+                          if (order.branchAddress != null &&
+                              order.branchAddress!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Center(
+                              child: Text(
+                                order.branchAddress!.trim(),
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: Color(0xFF334155),
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.25,
                                 ),
-                                const SizedBox(width: 8),
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                          const Divider(
+                              height: 12,
+                              color: Color(0xFFCBD5E1),
+                              thickness: 0.9),
+                          // Compact 2-row metadata
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  orderCodeDisplay,
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                shortDateStr,
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF475569),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  typeAndTableStr,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w500,
+                                    color: Color(0xFF334155),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  customerAndMethodStr,
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF0F172A),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (order.isDelivery &&
+                              order.deliveryAddress != null &&
+                              order.deliveryAddress!.trim().isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              order.deliveryAddress!.trim(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Color(0xFF475569),
+                                height: 1.25,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                          const Divider(
+                              height: 12,
+                              color: Color(0xFFCBD5E1),
+                              thickness: 0.9),
+                          ...order.items.map((item) => Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      'Rp ${item.formattedPrice}',
-                                      style: const TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Color(0xFF0F172A),
-                                      ),
-                                    ),
-                                    if (item.hasPromo &&
-                                        item.originalPrice != null) ...[
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        'Rp ${item.formattedOriginalPrice ?? Helpers.formatNumber(item.originalPrice!)}',
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          color: Colors.grey.shade400,
-                                          decoration:
-                                              TextDecoration.lineThrough,
-                                          decorationColor: Colors.grey.shade400,
+                                    Expanded(
+                                      child: Text(
+                                        '${item.quantity}x ${item.productName}',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF1E293B),
                                         ),
                                       ),
-                                      if (item.discountPercentage != null &&
-                                          item.discountPercentage! > 0) ...[
-                                        const SizedBox(width: 3),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        if (item.hasPromo &&
+                                            item.originalPrice != null) ...[
+                                          Text(
+                                            'Rp ${item.formattedOriginalPrice ?? Helpers.formatNumber(item.originalPrice!)}',
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              color: Colors.grey.shade400,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                              decorationColor:
+                                                  Colors.grey.shade400,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 4),
+                                        ],
                                         Text(
-                                          '[-${item.discountPercentage}%]',
+                                          'Rp ${item.formattedPrice}',
                                           style: const TextStyle(
-                                            fontSize: 9.5,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFFDC2626),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF0F172A),
                                           ),
                                         ),
                                       ],
-                                    ],
+                                    ),
                                   ],
                                 ),
-                              ],
+                              )),
+                          const Divider(
+                              height: 12,
+                              color: Color(0xFFCBD5E1),
+                              thickness: 0.9),
+                          _receiptTotalRow(
+                              'Subtotal',
+                              'Rp ${Helpers.formatNumber(order.subtotal + order.totalPromoSavings)}'),
+                          if (order.totalPromoSavings > 0)
+                            _receiptTotalRow(
+                                isIndo
+                                    ? 'Diskon Promo Menu'
+                                    : 'Menu Promo Discount',
+                                '-Rp ${Helpers.formatNumber(order.totalPromoSavings)}',
+                                isDiscount: true),
+                          if (order.discount > 0)
+                            _receiptTotalRow(
+                                isIndo
+                                    ? 'Diskon Voucher'
+                                    : 'Voucher Discount',
+                                '-Rp ${Helpers.formatNumber(order.discount)}',
+                                isDiscount: true),
+                          _receiptTotalRow(
+                              isIndo ? 'Biaya Layanan' : 'Service Fee',
+                              'Rp ${Helpers.formatNumber(order.service)}'),
+                          _receiptTotalRow(isIndo ? 'Pajak' : 'Tax',
+                              'Rp ${Helpers.formatNumber(order.tax)}'),
+                          if (order.deliveryFee > 0)
+                            _receiptTotalRow(
+                                isIndo ? 'Ongkos Kirim' : 'Delivery Fee',
+                                'Rp ${Helpers.formatNumber(order.deliveryFee)}'),
+                          if (roundingAmount >= 1)
+                            _receiptTotalRow(
+                              isIndo ? 'Pembulatan' : 'Rounding',
+                              'Rp ${Helpers.formatNumber(roundingAmount)}',
                             ),
-                          )),
-                      const Divider(
-                          height: 18, color: Color(0xFFCBD5E1), thickness: 1),
-                      _receiptTotalRow(
-                          'Subtotal',
-                          'Rp ${Helpers.formatNumber(order.subtotal + order.totalPromoSavings)}'),
-                      if (order.totalPromoSavings > 0)
-                        _receiptTotalRow(
-                            isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
-                            '-Rp ${Helpers.formatNumber(order.totalPromoSavings)}',
-                            isDiscount: true),
-                      if (order.discount > 0)
-                        _receiptTotalRow(
-                            isIndo ? 'Diskon Voucher' : 'Voucher Discount',
-                            '-Rp ${Helpers.formatNumber(order.discount)}',
-                            isDiscount: true),
-                      _receiptTotalRow(isIndo ? 'Biaya Layanan' : 'Service Fee',
-                          'Rp ${Helpers.formatNumber(order.service)}'),
-                      _receiptTotalRow(isIndo ? 'Pajak' : 'Tax',
-                          'Rp ${Helpers.formatNumber(order.tax)}'),
-                      if (order.deliveryFee > 0)
-                        _receiptTotalRow(
-                            isIndo ? 'Ongkos Kirim' : 'Delivery Fee',
-                            'Rp ${Helpers.formatNumber(order.deliveryFee)}'),
-                      if ((order.totalAmount -
-                                  (order.subtotal -
-                                      order.discount +
-                                      order.service +
-                                      order.tax +
-                                      order.deliveryFee))
-                              .round() >=
-                          1)
-                        _receiptTotalRow(
-                          isIndo ? 'Pembulatan' : 'Rounding',
-                          'Rp ${Helpers.formatNumber((order.totalAmount - (order.subtotal - order.discount + order.service + order.tax + order.deliveryFee)).round())}',
-                        ),
-                      const Divider(
-                          height: 18, color: Color(0xFFCBD5E1), thickness: 1),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            isIndo ? 'TOTAL BAYAR' : 'TOTAL PAYMENT',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 13,
-                              color: Color(0xFF0F172A),
-                            ),
+                          const Divider(
+                              height: 12,
+                              color: Color(0xFFCBD5E1),
+                              thickness: 0.9),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                isIndo ? 'TOTAL BAYAR' : 'TOTAL PAYMENT',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 12.5,
+                                  color: Color(0xFF0F172A),
+                                ),
+                              ),
+                              Text(
+                                'Rp ${Helpers.formatNumber(order.totalAmount)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 14,
+                                  color: Color(0xFFDD2222),
+                                ),
+                              ),
+                            ],
                           ),
-                          Text(
-                            'Rp ${Helpers.formatNumber(order.totalAmount)}',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14.5,
-                              color: Color(0xFFDD2222),
+                          const SizedBox(height: 6),
+                          Center(
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  if (totalSavings > 0) ...[
+                                    TextSpan(
+                                      text: isIndo
+                                          ? 'Hemat Rp ${Helpers.formatNumber(totalSavings)}'
+                                          : 'Saved Rp ${Helpers.formatNumber(totalSavings)}',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.green.shade700,
+                                      ),
+                                    ),
+                                    const TextSpan(
+                                      text: ' • ',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFF94A3B8),
+                                      ),
+                                    ),
+                                  ],
+                                  TextSpan(
+                                    text: isIndo
+                                        ? 'Terima kasih atas pesanan Anda!'
+                                        : 'Thank you for your order!',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: Color(0xFF475569),
+                                      fontWeight: FontWeight.w500,
+                                      fontStyle: FontStyle.italic,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
                         ],
                       ),
-                      if ((order.totalPromoSavings + order.discount) > 0) ...[
-                        const SizedBox(height: 6),
-                        Center(
-                          child: Text(
-                            isIndo
-                                ? '* Total Hemat: Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} *'
-                                : '* Total Savings: Rp ${Helpers.formatNumber(order.totalPromoSavings + order.discount)} *',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w600,
-                              fontStyle: FontStyle.italic,
-                              color: Colors.green.shade700,
-                            ),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 12),
-                      // STAMPEL LUNAS (INK STAMP EFFECT)
-                      Center(
-                        child: Transform.rotate(
-                          angle: -0.10, // ~ -6 degrees
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: (order.isPaymentPaid
-                                      ? const Color(0xFF16A34A)
-                                      : const Color(0xFFD97706))
-                                  .withValues(alpha: 0.08),
-                              border: Border.all(
-                                color: order.isPaymentPaid
-                                    ? const Color(0xFF16A34A)
-                                    : const Color(0xFFD97706),
-                                width: 2.2,
-                              ),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 2),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                  color: (order.isPaymentPaid
-                                          ? const Color(0xFF16A34A)
-                                          : const Color(0xFFD97706))
-                                      .withValues(alpha: 0.6),
-                                  width: 1.0,
-                                ),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                              child: Text(
-                                order.isPaymentPaid
-                                    ? (isIndo
-                                        ? '★  L U N A S  ★'
-                                        : '★  P A I D  ★')
-                                    : (isIndo ? 'BELUM LUNAS' : 'UNPAID'),
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 2.5,
-                                  color: order.isPaymentPaid
-                                      ? const Color(0xFF16A34A)
-                                      : const Color(0xFFD97706),
+                      // Watermark Stamp Overlay (LUNAS / BELUM LUNAS)
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Center(
+                            child: Opacity(
+                              opacity: 0.16,
+                              child: Transform.rotate(
+                                angle: -0.21, // ~ -12 degrees
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: stampColor,
+                                      width: 2.5,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(
+                                        color: stampColor,
+                                        width: 1.2,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      order.isPaymentPaid
+                                          ? (isIndo
+                                              ? '★  L U N A S  ★'
+                                              : '★  P A I D  ★')
+                                          : (isIndo
+                                              ? 'BELUM LUNAS'
+                                              : 'UNPAID'),
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 3.0,
+                                        color: stampColor,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Center(
-                        child: Text(
-                          isIndo
-                              ? 'Terima kasih atas pesanan Anda!'
-                              : 'Thank you for your order!',
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            color: Color(0xFF475569),
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FontStyle.italic,
                           ),
                         ),
                       ),
@@ -4681,7 +4758,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             ],
           ),
         ),
-        actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
         actions: [
           Row(
             children: [
@@ -4736,42 +4813,10 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
     );
   }
 
-  Widget _receiptInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF475569),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF0F172A),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _receiptTotalRow(String label, String value,
       {bool isDiscount = false}) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 2.5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -4780,7 +4825,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 11.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: Color(0xFF334155),
               ),
@@ -4790,7 +4835,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
           Text(
             value,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color:
                   isDiscount ? const Color(0xFF16A34A) : const Color(0xFF0F172A),
