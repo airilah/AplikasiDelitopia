@@ -1066,13 +1066,17 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              height: 38,
+              height: 40,
               child: ElevatedButton(
                 onPressed: () => context.go('/navigation?index=1'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFDD2222),
                   foregroundColor: Colors.white,
                   elevation: 0,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+                  minimumSize: const Size(double.infinity, 40),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -1081,9 +1085,12 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
                   isEn
                       ? 'Order Now to Level Up'
                       : 'Pesan Sekarang untuk Naik Level',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontWeight: FontWeight.normal,
+                    color: Colors.white,
                   ),
                 ),
               ),
@@ -1266,11 +1273,11 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
   }) {
     return Container(
       width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 84),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 60),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: color.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
@@ -1284,8 +1291,8 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.16),
               shape: BoxShape.circle,
