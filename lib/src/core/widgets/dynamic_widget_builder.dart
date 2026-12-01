@@ -1456,7 +1456,7 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
         padding: EdgeInsets.only(
           left: 20,
           right: 20,
-          top: (rawTitle.toLowerCase().contains('voucher') || title.toLowerCase().contains('voucher')) ? 8 : 6,
+          top: (rawTitle.toLowerCase().contains('voucher') || title.toLowerCase().contains('voucher')) ? 14 : 12,
           bottom: 6,
         ),
         child: Row(
