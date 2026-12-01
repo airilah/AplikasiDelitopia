@@ -320,71 +320,56 @@ class AboutUsView extends ConsumerWidget {
           width: 1,
         ),
       ),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
                   color: const Color(0xFFDD2222),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFDD2222).withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+                      color: const Color(0xFFDD2222).withValues(alpha: 0.25),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: const Icon(
                   Icons.support_agent_rounded,
                   color: Colors.white,
-                  size: 26,
+                  size: 20,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 10),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isId ? 'Butuh Bantuan atau Ada Kendala?' : 'Need Help or Have an Issue?',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF222222),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isId
-                          ? 'Cek solusi instan di Pusat Bantuan & FAQ'
-                          : 'Find instant solutions in Help Center & FAQ',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  isId ? 'Butuh Bantuan?' : 'Need Help?',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF222222),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Text(
             isId
-                ? 'Punya pertanyaan tentang pesanan, pembayaran QRIS, poin, voucher, atau kendala lainnya? Temukan jawaban dan bantuan di Pusat Bantuan.'
-                : 'Have questions regarding orders, QRIS payments, points, vouchers, or other issues? Find answers and support in the Help Center.',
+                ? 'Cek solusi instan dan temukan jawabannya di Pusat Bantuan & FAQ'
+                : 'Check instant solutions and find answers in the Help Center & FAQ',
             style: TextStyle(
               fontSize: 13,
               color: Colors.grey[700],
-              height: 1.45,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -635,19 +620,19 @@ class AboutUsView extends ConsumerWidget {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                      fontWeight: FontWeight.w500,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      color: Color(0xFF1F2937),
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     value,
                     style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF333333),
-                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                      color: Color(0xFF4B5563),
+                      fontWeight: FontWeight.normal,
                     ),
                   ),
                 ],
