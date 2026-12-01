@@ -385,7 +385,7 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: SizedBox(
-        height: 94,
+        height: 80,
         child: Row(
           children: [
             Expanded(child: _buildPointsCard(context, ref)),
@@ -418,8 +418,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
             }
           },
           child: Container(
-            height: 94,
-            padding: const EdgeInsets.all(12),
+            height: 80,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
@@ -513,8 +513,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
           ));
       },
       loading: () => Container(
-        height: 94,
-        padding: const EdgeInsets.all(10),
+        height: 80,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -656,8 +656,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
         }
       },
       child: Container(
-        height: 94,
-        padding: const EdgeInsets.all(12),
+        height: 80,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -778,11 +778,13 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: displayBranches.map((branchWithDistance) {
+          children: List.generate(displayBranches.length, (index) {
+            final branchWithDistance = displayBranches[index];
             final branch = branchWithDistance.branch;
+            final isLast = index == displayBranches.length - 1;
 
             return Padding(
-              padding: const EdgeInsets.only(bottom: 8, left: 20, right: 20),
+              padding: EdgeInsets.only(bottom: isLast ? 0 : 8, left: 20, right: 20),
               child: AnimatedCard(
                 onTap: () {
                   ref.read(selectedBrandProvider.notifier).state = Brand(
@@ -1453,11 +1455,11 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
     return SlideFadeIn(
       duration: const Duration(milliseconds: 400),
       child: Padding(
-        padding: EdgeInsets.only(
+        padding: const EdgeInsets.only(
           left: 20,
           right: 20,
-          top: (rawTitle.toLowerCase().contains('voucher') || title.toLowerCase().contains('voucher')) ? 15 : 10,
-          bottom: 8,
+          top: 10,
+          bottom: 6,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

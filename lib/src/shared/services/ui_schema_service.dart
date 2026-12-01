@@ -116,7 +116,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 3,
             'visible': true,
-            'properties': {'height': 10},
+            'properties': {'height': 6},
           },
           {
             'type': 'banner_carousel',
@@ -182,7 +182,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 11,
             'visible': true,
-            'properties': {'height': 8},
+            'properties': {'height': 4},
           },
           {
             'type': 'section_header',
@@ -213,7 +213,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 15,
             'visible': true,
-            'properties': {'height': 20},
+            'properties': {'height': 8},
           },
           {
             'type': 'section_header',
@@ -243,7 +243,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 19,
             'visible': true,
-            'properties': {'height': 110},
+            'properties': {'height': 92},
           },
         ],
       },

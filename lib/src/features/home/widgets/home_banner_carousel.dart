@@ -120,7 +120,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           ),
         ),
         if (widget.banners.length > 1) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           // Isolated indicator — setState here ONLY rebuilds this tiny widget,
           // not the whole page. This is the core fix for the 2-second rebuild lag.
           _BannerIndicator(
