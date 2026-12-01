@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/utils/helpers.dart';
@@ -40,8 +38,6 @@ class CartView extends ConsumerStatefulWidget {
 
 class _CartViewState extends ConsumerState<CartView> {
   final Set<int> _pendingDeletedItemIds = {};
-  final Map<int, Timer> _pendingDeletionTimers = {};
-  Timer? _clearCartTimer;
   bool _isCartClearPending = false;
 
   @override
@@ -52,123 +48,92 @@ class _CartViewState extends ConsumerState<CartView> {
     });
   }
 
-  @override
-  void dispose() {
-    if (_isCartClearPending) {
-      _clearCartTimer?.cancel();
-      ref.read(cartControllerProvider.notifier).clearCart();
-    } else {
-      for (final entry in _pendingDeletionTimers.entries) {
-        entry.value.cancel();
-        ref.read(cartControllerProvider.notifier).removeItem(entry.key);
-      }
-    }
-    super.dispose();
-  }
+  Future<void> _deleteCartItem(CartItem item) async {
+    if (_pendingDeletedItemIds.contains(item.id)) return;
 
-  void _flushPendingDeletes() {
-    if (_isCartClearPending) {
-      _clearCartTimer?.cancel();
-      _isCartClearPending = false;
-      ref.read(cartControllerProvider.notifier).clearCart();
-    } else {
-      for (final entry in _pendingDeletionTimers.entries) {
-        entry.value.cancel();
-        ref.read(cartControllerProvider.notifier).removeItem(entry.key);
-      }
-      _pendingDeletionTimers.clear();
-      _pendingDeletedItemIds.clear();
-    }
-  }
-
-  void _deleteCartItem(CartItem item) {
     setState(() {
       _pendingDeletedItemIds.add(item.id);
     });
 
     final lang = ref.read(appLanguageProvider);
-    var isUndone = false;
-
-    final timer = Timer(const Duration(seconds: 3), () {
-      if (!isUndone) {
-        ref.read(cartControllerProvider.notifier).removeItem(item.id);
-        _pendingDeletionTimers.remove(item.id);
-        if (mounted) {
-          setState(() {
-            _pendingDeletedItemIds.remove(item.id);
-          });
-        }
+    try {
+      await ref.read(cartControllerProvider.notifier).removeItem(item.id);
+      await ref.read(cartProvider.future);
+      if (mounted) {
+        setState(() {
+          _pendingDeletedItemIds.remove(item.id);
+        });
+        Helpers.showCustomAlert(
+          context,
+          lang == AppLanguage.indonesia
+              ? '${item.menuName} dihapus dari keranjang'
+              : '${item.menuName} removed from cart',
+          isSuccess: true,
+          duration: const Duration(seconds: 2),
+          bottomOffset: 12,
+          includeBottomPadding: false,
+        );
       }
-    });
-
-    _pendingDeletionTimers[item.id] = timer;
-
-    Helpers.showCustomAlert(
-      context,
-      lang == AppLanguage.indonesia
-          ? '${item.menuName} dihapus dari keranjang'
-          : '${item.menuName} removed from cart',
-      isSuccess: true,
-      duration: const Duration(seconds: 3),
-      bottomOffset: 12,
-      includeBottomPadding: false,
-      action: SnackBarAction(
-        label: lang == AppLanguage.indonesia ? 'Urungkan' : 'Undo',
-        onPressed: () {
-          isUndone = true;
-          timer.cancel();
-          _pendingDeletionTimers.remove(item.id);
-          if (mounted) {
-            setState(() {
-              _pendingDeletedItemIds.remove(item.id);
-            });
-          }
-        },
-      ),
-    );
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _pendingDeletedItemIds.remove(item.id);
+        });
+        Helpers.showCustomAlert(
+          context,
+          lang == AppLanguage.indonesia
+              ? 'Gagal menghapus ${item.menuName}'
+              : 'Failed to remove ${item.menuName}',
+          isSuccess: false,
+          bottomOffset: 12,
+          includeBottomPadding: false,
+        );
+      }
+    }
   }
 
-  void _clearCart(Cart cart) {
+  Future<void> _clearCart(Cart cart) async {
+    if (_isCartClearPending) return;
+
     setState(() {
       _isCartClearPending = true;
     });
 
     final lang = ref.read(appLanguageProvider);
-    var isUndone = false;
-
-    _clearCartTimer = Timer(const Duration(seconds: 3), () {
-      if (!isUndone) {
-        ref.read(cartControllerProvider.notifier).clearCart();
-        if (mounted) {
-          setState(() {
-            _isCartClearPending = false;
-          });
-        }
+    try {
+      await ref.read(cartControllerProvider.notifier).clearCart();
+      await ref.read(cartProvider.future);
+      if (mounted) {
+        setState(() {
+          _isCartClearPending = false;
+        });
+        Helpers.showCustomAlert(
+          context,
+          lang == AppLanguage.indonesia
+              ? 'Semua item dihapus dari keranjang'
+              : 'All items removed from cart',
+          isSuccess: true,
+          duration: const Duration(seconds: 2),
+          bottomOffset: 12,
+          includeBottomPadding: false,
+        );
       }
-    });
-
-    Helpers.showCustomAlert(
-      context,
-      lang == AppLanguage.indonesia
-          ? 'Semua item dihapus dari keranjang'
-          : 'All items removed from cart',
-      isSuccess: true,
-      duration: const Duration(seconds: 3),
-      bottomOffset: 12,
-      includeBottomPadding: false,
-      action: SnackBarAction(
-        label: lang == AppLanguage.indonesia ? 'Urungkan' : 'Undo',
-        onPressed: () {
-          isUndone = true;
-          _clearCartTimer?.cancel();
-          if (mounted) {
-            setState(() {
-              _isCartClearPending = false;
-            });
-          }
-        },
-      ),
-    );
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isCartClearPending = false;
+        });
+        Helpers.showCustomAlert(
+          context,
+          lang == AppLanguage.indonesia
+              ? 'Gagal mengosongkan keranjang'
+              : 'Failed to clear cart',
+          isSuccess: false,
+          bottomOffset: 12,
+          includeBottomPadding: false,
+        );
+      }
+    }
   }
 
   @override
@@ -832,14 +797,12 @@ class _CartViewState extends ConsumerState<CartView> {
                                 AppMaintenanceDialog.show(context, maintenance: updated!);
                               }
                             } else {
-                              _flushPendingDeletes();
                               if (context.mounted) {
                                 context.go(AppRouter.checkout);
                               }
                             }
                           }
                         : () {
-                            _flushPendingDeletes();
                             context.go(AppRouter.checkout);
                           }),
                 style: ElevatedButton.styleFrom(
