@@ -1220,29 +1220,36 @@ class _MenuViewState extends ConsumerState<MenuView> {
               // Photo with optional Badge (Menu Baru & Populer)
               AspectRatio(
                 aspectRatio: 1.2,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    CachedImage(
-                      imageUrl: product.image ?? '',
-                      width: double.infinity,
-                      height: double.infinity,
-                      fit: BoxFit.cover,
-                      heroTag: 'product_photo_${product.id}_$tabType',
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(13),
-                      ),
-                      errorWidget: Container(
-                        color: const Color(0xFFFFF1F1),
-                        child: const Center(
-                          child: Icon(
-                            Icons.restaurant_menu_rounded,
-                            color: Color(0xFFDD2222),
-                            size: 36,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(13),
+                    ),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      CachedImage(
+                        imageUrl: product.image ?? '',
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.contain,
+                        heroTag: 'product_photo_${product.id}_$tabType',
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(13),
+                        ),
+                        errorWidget: Container(
+                          color: const Color(0xFFFFF1F1),
+                          child: const Center(
+                            child: Icon(
+                              Icons.restaurant_menu_rounded,
+                              color: Color(0xFFDD2222),
+                              size: 36,
+                            ),
                           ),
                         ),
                       ),
-                    ),
                     if (product.isNew)
                       Positioned(
                         top: 8,
@@ -1329,6 +1336,7 @@ class _MenuViewState extends ConsumerState<MenuView> {
                       ),
                   ],
                 ),
+              ),
               ),
 
               // Details - Rapat tanpa space kosong
@@ -2268,14 +2276,14 @@ class _MenuViewState extends ConsumerState<MenuView> {
                   child: Container(
                     width: 90,
                     height: 90,
-                    color: Colors.grey[200],
+                    color: Colors.white,
                     child: Stack(
                       children: [
                         CachedImage(
                           imageUrl: menu.photo,
                           width: 90,
                           height: 90,
-                          fit: BoxFit.cover,
+                          fit: BoxFit.contain,
                           heroTag: 'product_photo_${menu.id}',
                           errorWidget: Image.asset(
                             'assets/images/logo.png',
