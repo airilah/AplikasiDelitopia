@@ -100,7 +100,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 1,
             'visible': true,
-            'properties': {'height': 4},
+            'properties': {'height': 2},
           },
           {
             'type': 'featured_brands',
@@ -131,7 +131,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 5,
             'visible': true,
-            'properties': {'height': 0},
+            'properties': {'height': 6},
           },
           {
             'type': 'container',
@@ -152,7 +152,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 7,
             'visible': true,
-            'properties': {'height': 0},
+            'properties': {'height': 6},
           },
           {
             'type': 'section_header',
@@ -168,7 +168,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 9,
             'visible': true,
-            'properties': {'height': 6},
+            'properties': {'height': 2},
           },
           {
             'type': 'nearest_location',
@@ -182,7 +182,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 11,
             'visible': true,
-            'properties': {'height': 4},
+            'properties': {'height': 2},
           },
           {
             'type': 'section_header',
@@ -198,7 +198,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 13,
             'visible': true,
-            'properties': {'height': 4},
+            'properties': {'height': 2},
           },
           {
             'type': 'popular_items',
@@ -229,7 +229,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 17,
             'visible': true,
-            'properties': {'height': 6},
+            'properties': {'height': 2},
           },
           {
             'type': 'vouchers_list',
@@ -243,7 +243,7 @@ class UISchemaService {
             'type': 'spacer',
             'order': 19,
             'visible': true,
-            'properties': {'height': 92},
+            'properties': {'height': 96},
           },
         ],
       },

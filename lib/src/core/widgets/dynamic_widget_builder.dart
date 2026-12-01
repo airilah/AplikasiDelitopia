@@ -383,13 +383,13 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
 
   Widget _buildPointsVouchersRow(BuildContext context, WidgetRef ref) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SizedBox(
-        height: 80,
+        height: 86,
         child: Row(
           children: [
             Expanded(child: _buildPointsCard(context, ref)),
-            const SizedBox(width: 5),
+            const SizedBox(width: 10),
             Expanded(child: _buildVouchersCard(context, ref)),
           ],
         ),
@@ -418,8 +418,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
             }
           },
           child: Container(
-            height: 80,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            height: 86,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
@@ -513,8 +513,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
           ));
       },
       loading: () => Container(
-        height: 80,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        height: 86,
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -656,8 +656,8 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
         }
       },
       child: Container(
-        height: 80,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        height: 86,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -778,13 +778,11 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: List.generate(displayBranches.length, (index) {
-            final branchWithDistance = displayBranches[index];
+          children: displayBranches.map((branchWithDistance) {
             final branch = branchWithDistance.branch;
-            final isLast = index == displayBranches.length - 1;
 
             return Padding(
-              padding: EdgeInsets.only(bottom: isLast ? 0 : 8, left: 20, right: 20),
+              padding: const EdgeInsets.only(bottom: 6, left: 20, right: 20),
               child: AnimatedCard(
                 onTap: () {
                   ref.read(selectedBrandProvider.notifier).state = Brand(
@@ -800,7 +798,7 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
                       '/menu?brandId=${branch.brandId}&branchId=${branch.id}');
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
@@ -1455,10 +1453,10 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
     return SlideFadeIn(
       duration: const Duration(milliseconds: 400),
       child: Padding(
-        padding: const EdgeInsets.only(
+        padding: EdgeInsets.only(
           left: 20,
           right: 20,
-          top: 10,
+          top: (rawTitle.toLowerCase().contains('voucher') || title.toLowerCase().contains('voucher')) ? 8 : 6,
           bottom: 6,
         ),
         child: Row(

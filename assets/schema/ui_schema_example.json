@@ -18,7 +18,7 @@
         "order": 1,
         "visible": true,
         "properties": {
-          "height": 4
+          "height": 2
         }
       },
       {
@@ -37,7 +37,7 @@
         "order": 3,
         "visible": true,
         "properties": {
-          "height": 10
+          "height": 6
         }
       },{
         "type": "banner_carousel",
@@ -54,7 +54,7 @@
         "order": 5,
         "visible": true,
         "properties": {
-          "height": 10
+          "height": 6
         }
       },
       {
@@ -64,7 +64,7 @@
         "visible": true,
         "properties": {},
         "style": {
-          "padding": 12
+          "padding": 0
         },
         "children": [
           {
@@ -80,7 +80,7 @@
         "order": 7,
         "visible": true,
         "properties": {
-          "height": 10
+          "height": 6
         }
       },
       {
@@ -99,7 +99,7 @@
         "order": 9,
         "visible": true,
         "properties": {
-          "height": 6
+          "height": 2
         }
       },
       {
@@ -116,7 +116,7 @@
         "order": 11,
         "visible": true,
         "properties": {
-          "height": 8
+          "height": 2
         }
       },
       {
@@ -135,7 +135,7 @@
         "order": 13,
         "visible": true,
         "properties": {
-          "height": 4
+          "height": 2
         }
       },
       {
@@ -153,7 +153,7 @@
         "order": 15,
         "visible": true,
         "properties": {
-          "height": 20
+          "height": 8
         }
       },
       {
@@ -172,7 +172,7 @@
         "order": 17,
         "visible": true,
         "properties": {
-          "height": 6
+          "height": 2
         }
       },
       {
@@ -189,7 +189,7 @@
         "order": 19,
         "visible": true,
         "properties": {
-          "height": 110
+          "height": 96
         }
       }
     ]
