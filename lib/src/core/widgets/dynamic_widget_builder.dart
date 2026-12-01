@@ -279,7 +279,7 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
         child: Container(
           width: 96,
           height: 96,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(14),
@@ -298,18 +298,19 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
               CachedBrandLogo(
                 imageUrl: brand.logo,
                 heroTag: 'brand-logo-${brand.id}',
-                size: 44,
+                size: 58,
                 backgroundColor: color.withValues(alpha: 0.1),
                 iconColor: color,
                 isCircular: false,
                 borderRadius: 12,
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 4),
               Text(
                 brand.name,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   fontSize: 11,
+                  height: 1.15,
                 ),
                 maxLines: 1,
                 textAlign: TextAlign.center,
