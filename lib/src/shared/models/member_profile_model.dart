@@ -8,6 +8,16 @@ int _parseInt(dynamic value) {
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
+List<String> _parseStringList(dynamic value) {
+  if (value is List) {
+    return value
+        .map((e) => e?.toString().trim() ?? '')
+        .where((e) => e.isNotEmpty)
+        .toList();
+  }
+  return const [];
+}
+
 class UserLevel {
   final int? id;
   final String name;
@@ -15,6 +25,14 @@ class UserLevel {
   final String? color;
   final double minPurchase;
   final int minPoints;
+  final double discountPercentage;
+  final double minOrderDiscount;
+  final int freeDeliveryQuota;
+  final double deliveryDiscount;
+  final String? freeMenuCategory;
+  final int freeMenuQuota;
+  final List<String> benefits;
+  final List<String> specialPromos;
 
   UserLevel({
     this.id,
@@ -23,6 +41,14 @@ class UserLevel {
     this.color,
     this.minPurchase = 0,
     this.minPoints = 0,
+    this.discountPercentage = 0,
+    this.minOrderDiscount = 0,
+    this.freeDeliveryQuota = 0,
+    this.deliveryDiscount = 0,
+    this.freeMenuCategory,
+    this.freeMenuQuota = 0,
+    this.benefits = const [],
+    this.specialPromos = const [],
   });
 
   factory UserLevel.fromJson(Map<String, dynamic> json) {
@@ -32,7 +58,16 @@ class UserLevel {
       icon: json['icon']?.toString(),
       color: json['color']?.toString(),
       minPurchase: _parseDouble(json['min_purchase']),
-      minPoints: _parseInt(json['min_points']));
+      minPoints: _parseInt(json['min_points']),
+      discountPercentage: _parseDouble(json['discount_percentage']),
+      minOrderDiscount: _parseDouble(json['min_order_discount']),
+      freeDeliveryQuota: _parseInt(json['free_delivery_quota']),
+      deliveryDiscount: _parseDouble(json['delivery_discount']),
+      freeMenuCategory: json['free_menu_category']?.toString(),
+      freeMenuQuota: _parseInt(json['free_menu_quota']),
+      benefits: _parseStringList(json['benefits']),
+      specialPromos: _parseStringList(json['special_promos']),
+    );
   }
 
   Map<String, dynamic> toJson() {
@@ -43,6 +78,14 @@ class UserLevel {
       'color': color,
       'min_purchase': minPurchase,
       'min_points': minPoints,
+      'discount_percentage': discountPercentage,
+      'min_order_discount': minOrderDiscount,
+      'free_delivery_quota': freeDeliveryQuota,
+      'delivery_discount': deliveryDiscount,
+      'free_menu_category': freeMenuCategory,
+      'free_menu_quota': freeMenuQuota,
+      'benefits': benefits,
+      'special_promos': specialPromos,
     };
   }
 }

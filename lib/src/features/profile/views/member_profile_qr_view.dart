@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../../core/widgets/back_button_wrapper.dart';
 import '../../../core/localization/app_language.dart';
@@ -853,9 +854,9 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
         ? _progressLevelText
         : (isReached
             ? (lang == AppLanguage.indonesia
-                ? '${selectedLevel.name} • Level Tercapai ✓'
-                : '${selectedLevel.name} • Level Reached ✓')
-            : '${progress.currentLevel.name} -> ${selectedLevel.name}');
+                ? '${selectedLevel.name} | Level Tercapai ✓'
+                : '${selectedLevel.name} | Level Reached ✓')
+            : '${progress.currentLevel.name} → ${selectedLevel.name}');
 
     final String displayTargetText = _isAnimating
         ? (progress.nextLevel == null
@@ -918,11 +919,38 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
                     Text(
                       displaySubtitle,
                       style: const TextStyle(
-                        color: Color(0xFF4B5563),
-                        fontSize: 14,
+                        color: Color(0xFF111827),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: isReached
+                      ? const Color(0xFFECFDF5)
+                      : const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: isReached
+                        ? const Color(0xFFBBF7D0)
+                        : const Color(0xFFFECACA),
+                  ),
+                ),
+                child: Text(
+                  isReached
+                      ? (lang == AppLanguage.indonesia ? 'Aktif' : 'Active')
+                      : (lang == AppLanguage.indonesia ? 'Target' : 'Next Goal'),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: isReached
+                        ? const Color(0xFF15803D)
+                        : const Color(0xFFDD2222),
+                  ),
                 ),
               ),
             ],
@@ -974,14 +1002,538 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
           Text(
             displayNote,
             style: const TextStyle(
-              color: Color(0xFF6B7280),
-              fontSize: 11,
+              color: Color(0xFF111827),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           _buildLevelMilestones(progress, activeTargetName),
+          const SizedBox(height: 14),
+          _buildLevelBenefitsPanel(
+            selectedLevel,
+            isReached: isReached,
+            lang: lang,
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: ElevatedButton(
+              onPressed: () => context.go('/navigation?index=1'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDD2222),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              child: Text(
+                isReached
+                    ? (lang == AppLanguage.indonesia
+                        ? 'Pesan Sekarang & Kumpulkan Poin →'
+                        : 'Order Now & Keep Earning Points →')
+                    : (lang == AppLanguage.indonesia
+                        ? 'Pesan Sekarang & Kejar ${selectedLevel.name} →'
+                        : 'Order Now & Reach ${selectedLevel.name} →'),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Center(
+            child: TextButton(
+              onPressed: () => _showCompareLevelsSheet(
+                context,
+                progress.levels.isEmpty ? _defaultLevels() : progress.levels,
+                currentSpent,
+                lang,
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFDD2222),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              ),
+              child: Text(
+                lang == AppLanguage.indonesia
+                    ? 'Lihat perbandingan semua level →'
+                    : 'Compare all level benefits →',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  List<({IconData icon, String title, String subtitle})> _resolveLevelBenefitItems(
+    UserLevel level,
+    AppLanguage lang,
+  ) {
+    final isEn = lang == AppLanguage.english;
+    final items = <({IconData icon, String title, String subtitle})>[];
+
+    if (level.discountPercentage > 0) {
+      final pctText = level.discountPercentage % 1 == 0
+          ? '${level.discountPercentage.toInt()}%'
+          : '${level.discountPercentage.toStringAsFixed(1)}%';
+      final minOrderDesc = level.minOrderDiscount > 0
+          ? (isEn
+              ? 'Applies on orders from ${_formatCurrency(level.minOrderDiscount)}.'
+              : 'Berlaku untuk transaksi minimal ${_formatCurrency(level.minOrderDiscount)}.')
+          : (isEn
+              ? 'Automatic member savings on eligible Delitopia orders.'
+              : 'Potongan langsung otomatis untuk pesanan di Delitopia.');
+      items.add((
+        icon: Icons.local_offer_rounded,
+        title: isEn
+            ? '$pctText Member Discount'
+            : 'Diskon Member $pctText Setiap Pesanan',
+        subtitle: minOrderDesc,
+      ));
+    }
+
+    if (level.freeDeliveryQuota > 0) {
+      items.add((
+        icon: Icons.delivery_dining_rounded,
+        title: isEn
+            ? '${level.freeDeliveryQuota}x Free Delivery / Month'
+            : 'Gratis Ongkir ${level.freeDeliveryQuota}x / Bulan',
+        subtitle: isEn
+            ? 'Save on GrabExpress delivery fees every month.'
+            : 'Hemat biaya pengantaran GrabExpress setiap bulan.',
+      ));
+    } else if (level.deliveryDiscount > 0) {
+      items.add((
+        icon: Icons.delivery_dining_rounded,
+        title: isEn
+            ? 'Delivery Discount ${_formatCurrency(level.deliveryDiscount)}'
+            : 'Diskon Ongkir ${_formatCurrency(level.deliveryDiscount)}',
+        subtitle: isEn
+            ? 'Extra shipping savings for delivery orders.'
+            : 'Potongan ongkos kirim untuk Pesan Antar.',
+      ));
+    }
+
+    if (level.freeMenuQuota > 0) {
+      final categoryLabel = (level.freeMenuCategory != null &&
+              level.freeMenuCategory!.trim().isNotEmpty)
+          ? level.freeMenuCategory!.trim()
+          : (isEn ? 'Selected Menu' : 'Menu Pilihan');
+      items.add((
+        icon: Icons.card_giftcard_rounded,
+        title: isEn
+            ? '${level.freeMenuQuota}x Free $categoryLabel / Month'
+            : 'Gratis ${level.freeMenuQuota}x $categoryLabel / Bulan',
+        subtitle: isEn
+            ? 'Exclusive complimentary treat for ${level.name} members.'
+            : 'Hadiah menu spesial khusus member level ${level.name}.',
+      ));
+    }
+
+    for (final benefit in level.benefits) {
+      items.add((
+        icon: Icons.stars_rounded,
+        title: benefit,
+        subtitle: '',
+      ));
+    }
+
+    for (final promo in level.specialPromos) {
+      items.add((
+        icon: Icons.bolt_rounded,
+        title: promo,
+        subtitle: '',
+      ));
+    }
+
+    if (items.isEmpty) {
+      final lower = level.name.toLowerCase();
+      if (lower.contains('platinum')) {
+        items.addAll([
+          (
+            icon: Icons.workspace_premium_rounded,
+            title: isEn
+                ? 'Highest VIP Member Privileges'
+                : 'Keistimewaan Tertinggi Member VIP',
+            subtitle: isEn
+                ? 'Unlock exclusive Platinum vouchers & priority rewards.'
+                : 'Akses voucher eksklusif Platinum & apresiasi prioritas.',
+          ),
+          (
+            icon: Icons.cake_rounded,
+            title: isEn
+                ? 'VIP Birthday Reward'
+                : 'Hadiah Spesial Ulang Tahun VIP',
+            subtitle: isEn
+                ? 'Special birthday surprise during your birthday month.'
+                : 'Kejutan voucher spesial di bulan ulang tahunmu.',
+          ),
+        ]);
+      } else if (lower.contains('gold')) {
+        items.addAll([
+          (
+            icon: Icons.local_offer_rounded,
+            title: isEn
+                ? 'Exclusive Gold Promos & Vouchers'
+                : 'Promo & Voucher Eksklusif Gold',
+            subtitle: isEn
+                ? 'Enjoy higher-tier vouchers across Delitopia outlets.'
+                : 'Nikmati voucher khusus tier Gold di seluruh outlet Delitopia.',
+          ),
+          (
+            icon: Icons.stars_rounded,
+            title: isEn
+                ? 'Loyalty Points on Every Order'
+                : 'Kumpulkan Poin di Setiap Transaksi',
+            subtitle: isEn
+                ? 'Redeem collected points for exciting vouchers.'
+                : 'Tukarkan poin yang terkumpul dengan berbagai voucher menarik.',
+          ),
+        ]);
+      } else if (lower.contains('silver')) {
+        items.addAll([
+          (
+            icon: Icons.local_offer_rounded,
+            title: isEn
+                ? 'Silver Member Vouchers & Promos'
+                : 'Akses Promo & Voucher Member Silver',
+            subtitle: isEn
+                ? 'Unlock special Silver-tier deals when you level up.'
+                : 'Buka promo & penawaran spesial khusus member Silver.',
+          ),
+          (
+            icon: Icons.cake_rounded,
+            title: isEn
+                ? 'Birthday Voucher Benefit'
+                : 'Voucher Spesial Ulang Tahun',
+            subtitle: isEn
+                ? 'Celebrate your birthday with a special Delitopia treat.'
+                : 'Rayakan ulang tahunmu dengan voucher spesial dari Delitopia.',
+          ),
+        ]);
+      } else {
+        items.addAll([
+          (
+            icon: Icons.stars_rounded,
+            title: isEn
+                ? 'Earn Points on Every Order'
+                : 'Kumpulkan Poin di Setiap Transaksi',
+            subtitle: isEn
+                ? 'Collect points automatically from every completed order.'
+                : 'Dapatkan poin otomatis dari setiap pesanan yang selesai.',
+          ),
+          (
+            icon: Icons.cake_rounded,
+            title: isEn
+                ? 'Birthday Special Voucher'
+                : 'Voucher Spesial Ulang Tahun',
+            subtitle: isEn
+                ? 'Claim a special voucher during your birthday month.'
+                : 'Klaim voucher khusus di bulan ulang tahunmu.',
+          ),
+        ]);
+      }
+    }
+
+    return items;
+  }
+
+  Widget _buildLevelBenefitsPanel(
+    UserLevel level, {
+    required bool isReached,
+    required AppLanguage lang,
+  }) {
+    final isEn = lang == AppLanguage.english;
+    final tierColor = _getLevelColor(level.name);
+    final benefitItems = _resolveLevelBenefitItems(level, lang);
+
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      child: Container(
+        key: ValueKey('${level.name}_${isReached}_${lang.name}'),
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: tierColor.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: tierColor.withValues(alpha: 0.25)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isReached
+                      ? Icons.verified_rounded
+                      : Icons.lock_outline_rounded,
+                  size: 16,
+                  color: isReached ? const Color(0xFF15803D) : tierColor,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    isReached
+                        ? (isEn
+                            ? 'Active ${level.name} Benefits'
+                            : 'Keuntungan Aktif ${level.name}')
+                        : (isEn
+                            ? 'Unlock ${level.name} Benefits'
+                            : 'Keuntungan Level ${level.name}'),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: isReached ? const Color(0xFF15803D) : tierColor,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                  decoration: BoxDecoration(
+                    color: isReached
+                        ? const Color(0xFFDCFCE7)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    isReached
+                        ? (isEn ? 'UNLOCKED' : 'TERBUKA')
+                        : (isEn
+                            ? '${benefitItems.length} PERKS'
+                            : '${benefitItems.length} BENEFIT'),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                      color: isReached ? const Color(0xFF15803D) : tierColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (int i = 0; i < benefitItems.length; i++) ...[
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: tierColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        benefitItems[i].icon,
+                        size: 16,
+                        color: tierColor,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            benefitItems[i].title,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF111827),
+                              height: 1.25,
+                            ),
+                          ),
+                          if (benefitItems[i].subtitle.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              benefitItems[i].subtitle,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Color(0xFF374151),
+                                height: 1.3,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(
+                      isReached
+                          ? Icons.check_circle_rounded
+                          : Icons.lock_outline_rounded,
+                      size: 16,
+                      color: isReached
+                          ? const Color(0xFF16A34A)
+                          : const Color(0xFF9CA3AF),
+                    ),
+                  ],
+                ),
+              ),
+              if (i < benefitItems.length - 1) const SizedBox(height: 7),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCompareLevelsSheet(
+    BuildContext context,
+    List<UserLevel> levels,
+    double currentSpent,
+    AppLanguage lang,
+  ) {
+    final isEn = lang == AppLanguage.english;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        minChildSize: 0.45,
+        maxChildSize: 0.9,
+        builder: (_, scrollController) => Column(
+          children: [
+            const SizedBox(height: 10),
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFD1D5DB),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isEn
+                          ? 'Compare All Member Levels'
+                          : 'Perbandingan Semua Level Member',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(ctx).pop(),
+                    icon: const Icon(Icons.close_rounded,
+                        color: Color(0xFF111827)),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: Color(0xFFE5E7EB)),
+            Expanded(
+              child: ListView.separated(
+                controller: scrollController,
+                padding: const EdgeInsets.all(16),
+                itemCount: levels.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (_, index) {
+                  final level = levels[index];
+                  final reached = currentSpent >= level.minPurchase;
+                  final tierColor = _getLevelColor(level.name);
+                  final perks = _resolveLevelBenefitItems(level, lang);
+
+                  return Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: tierColor.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: tierColor.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.workspace_premium_rounded,
+                                color: tierColor, size: 22),
+                            const SizedBox(width: 8),
+                            Text(
+                              level.name,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: tierColor,
+                              ),
+                            ),
+                            const Spacer(),
+                            Text(
+                              '${isEn ? 'Min.' : 'Min.'} ${_formatCurrency(level.minPurchase)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF111827),
+                              ),
+                            ),
+                            if (reached) ...[
+                              const SizedBox(width: 6),
+                              const Icon(Icons.check_circle_rounded,
+                                  size: 16, color: Color(0xFF16A34A)),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        for (final perk in perks)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(perk.icon, size: 15, color: tierColor),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    perk.title,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111827),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
