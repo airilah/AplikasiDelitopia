@@ -1496,10 +1496,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                     !isLast &&
                     index > 0 &&
                     (steps[index - 1]['done'] as bool);
-                // When the first step (e.g. Menunggu Pembayaran) is active,
-                // animate the red progress line traveling down toward the next step.
-                final showProgressFromFirst =
-                    index == 1 && (steps[0]['active'] as bool);
                 final isConnectorToActive =
                     isDone && !isLast && (steps[index + 1]['active'] as bool);
                 final isConnectorToFinalStatus =
@@ -1606,7 +1602,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           ],
                         ),
                       ),
-                      if (showProgressArrival || showProgressFromFirst)
+                      if (showProgressArrival)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: _TimelineProgressDot(
@@ -3410,8 +3406,8 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
         builder: (ctx, setState) => AlertDialog(
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
-          contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+          titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+          contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
           actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           title: Text(
             tr.get('cancel_order_btn', lang),
@@ -3525,90 +3521,73 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             ),
           ),
           actions: [
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF475569),
-                      side: const BorderSide(
-                          color: Color(0xFFCBD5E1), width: 1.2),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      minimumSize: const Size(0, 38),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Text(
-                      tr.get('no', lang),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              style: TextButton.styleFrom(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                tr.get('no', lang),
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w500,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      final reason = isCustom
-                          ? customReasonController.text.trim()
-                          : selectedReason;
-                      if (isCustom && reason.isEmpty) {
-                        Helpers.showSnackbar(
-                            context, tr.get('cancel_reason_prompt', lang),
-                            backgroundColor: Colors.orange);
-                        return;
-                      }
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                final reason = isCustom
+                    ? customReasonController.text.trim()
+                    : selectedReason;
+                if (isCustom && reason.isEmpty) {
+                  Helpers.showSnackbar(
+                      context, tr.get('cancel_reason_prompt', lang),
+                      backgroundColor: Colors.orange);
+                  return;
+                }
 
-                      Navigator.pop(ctx);
-                      try {
-                        final userId =
-                            await ref.read(currentUserIdProvider.future);
-                        await ref
-                            .read(orderControllerProvider.notifier)
-                            .cancelOrder(order.id, userId!, reason);
+                Navigator.pop(ctx);
+                try {
+                  final userId = await ref.read(currentUserIdProvider.future);
+                  await ref
+                      .read(orderControllerProvider.notifier)
+                      .cancelOrder(order.id, userId!, reason);
 
-                        if (!context.mounted) return;
-                        Helpers.showSnackbar(
-                            context, tr.get('order_cancelled_success_msg', lang),
-                            backgroundColor: Colors.green);
-                        ref.invalidate(orderDetailsProvider(widget.orderId));
-                      } catch (e) {
-                        if (!context.mounted) return;
-                        Helpers.showSnackbar(
-                            context,
-                            '${tr.get('failed_cancel_order_msg', lang)}: $e',
-                            backgroundColor: Colors.red);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFDD2222),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      minimumSize: const Size(0, 38),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: Text(
-                      isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
+                  if (!context.mounted) return;
+                  Helpers.showSnackbar(
+                      context, tr.get('order_cancelled_success_msg', lang),
+                      backgroundColor: Colors.green);
+                  ref.invalidate(orderDetailsProvider(widget.orderId));
+                } catch (e) {
+                  if (!context.mounted) return;
+                  Helpers.showSnackbar(
+                      context, '${tr.get('failed_cancel_order_msg', lang)}: $e',
+                      backgroundColor: Colors.red);
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDD2222),
+                elevation: 0,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                minimumSize: const Size(0, 36),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              ],
+              ),
+              child: Text(
+                isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
             ),
           ],
         ),
