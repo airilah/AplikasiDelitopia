@@ -703,7 +703,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 2,
-                            childAspectRatio: 0.67,
+                            childAspectRatio: 0.61,
                             crossAxisSpacing: 14,
                             mainAxisSpacing: 14,
                           ),
@@ -2155,14 +2155,14 @@ class _HomePageState extends ConsumerState<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 7,
+              AspectRatio(
+                aspectRatio: 1.0,
                 child: Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade100,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
                     borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(20)),
+                        BorderRadius.vertical(top: Radius.circular(20)),
                   ),
                   child: ClipRRect(
                     borderRadius:
@@ -2171,17 +2171,16 @@ class _HomePageState extends ConsumerState<HomePage> {
                       imageUrl: product.image ?? '',
                       width: double.infinity,
                       height: double.infinity,
-                      fit: BoxFit.cover,
+                      fit: BoxFit.contain,
                       borderRadius:
                           const BorderRadius.vertical(top: Radius.circular(20)),
-                      placeholderColor: Colors.grey.shade100,
+                      placeholderColor: Colors.white,
                     ),
                   ),
                 ),
               ),
               // Details
               Expanded(
-                flex: 5,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
                   child: Column(
