@@ -986,39 +986,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
     final isDeliveredOver1Hour = isDelivered &&
         DateTime.now().difference(deliveryCompletedTime).inMinutes >= 60;
 
-    // Delivery status label & color
-    String statusText;
-    Color statusBgColor;
-    Color statusTextColor;
-    Color statusBorderColor;
-
-    if (order.status == OrderStatus.completed) {
-      statusText = isIndo ? 'Pesanan Terkirim' : 'Order Delivered';
-      statusBgColor = const Color(0xFFDCFCE7);
-      statusTextColor = const Color(0xFF15803D);
-      statusBorderColor = const Color(0xFF86EFAC);
-    } else if (order.status == OrderStatus.inDelivery) {
-      statusText = isIndo ? 'Dalam Pengantaran' : 'In Delivery';
-      statusBgColor = const Color(0xFFF3E8FF);
-      statusTextColor = const Color(0xFF7E22CE);
-      statusBorderColor = const Color(0xFFD8B4FE);
-    } else if (order.status == OrderStatus.pickedUp) {
-      statusText = isIndo ? 'Makanan Diambil Kurir' : 'Food Picked Up';
-      statusBgColor = const Color(0xFFEFF6FF);
-      statusTextColor = const Color(0xFF1D4ED8);
-      statusBorderColor = const Color(0xFFBFDBFE);
-    } else if (hasDriver || order.status == OrderStatus.pickingUp) {
-      statusText = isIndo ? 'Kurir Menuju Resto' : 'Driver Heading to Resto';
-      statusBgColor = const Color(0xFFDCFCE7);
-      statusTextColor = const Color(0xFF15803D);
-      statusBorderColor = const Color(0xFF86EFAC);
-    } else {
-      statusText = isIndo ? 'Mencari Driver...' : 'Finding Driver...';
-      statusBgColor = const Color(0xFFFEF3C7);
-      statusTextColor = const Color(0xFFB45309);
-      statusBorderColor = const Color(0xFFFDE68A);
-    }
-
     // Dynamic driver subtitle message
     String driverSubtitle;
     if (order.isCompleted) {
@@ -1100,23 +1067,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                       color: Color(0xFF1E293B),
-                    ),
-                  ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: statusBgColor,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: statusBorderColor),
-                  ),
-                  child: Text(
-                    statusText,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: statusTextColor,
                     ),
                   ),
                 ),
@@ -2528,7 +2478,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
       child: const Icon(Icons.storefront, size: 22, color: Color(0xFFDD2222)));
 
   Widget _buildOrderNotesCard(String notes, AppLanguage lang) {
-    final isIndo = lang == AppLanguage.indonesia;
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -2539,7 +2488,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
               width: 34,
@@ -2556,30 +2505,14 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isIndo
-                        ? 'Instruksi / Catatan Tambahan'
-                        : 'Order Notes / Special Instructions',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFFC2410C),
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    notes.trim(),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF431407),
-                      height: 1.3,
-                    ),
-                  ),
-                ],
+              child: Text(
+                notes.trim(),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF431407),
+                  height: 1.3,
+                ),
               ),
             ),
           ],
@@ -2591,8 +2524,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
   Widget _buildDeliveryAddressCard(
       BuildContext context, Order order, AppLanguage lang) {
     final address = order.deliveryAddress ?? '';
-    final notes = order.deliveryNotes;
-    final hasNotes = notes != null && notes.trim().isNotEmpty;
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -2641,37 +2572,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                       height: 1.3,
                     ),
                   ),
-                  if (hasNotes) ...[
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF7ED),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFFED7AA)),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.edit_note_rounded,
-                              size: 13, color: Color(0xFFEA580C)),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              '${lang == AppLanguage.indonesia ? "Catatan Alamat/Kurir" : "Address/Courier Notes"}: ${notes.trim()}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFFC2410C),
-                                height: 1.25,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
