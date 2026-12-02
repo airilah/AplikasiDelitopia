@@ -85,6 +85,8 @@ class Menu {
   final int totalSold;
   final double averageRating;
   final int reviewCount;
+  final List<int> availableBranchIds;
+  final Map<int, ({bool isAvailable, bool isVisibleOnline})> branchStatuses;
 
   Menu({
     required this.id,
@@ -116,6 +118,8 @@ class Menu {
     this.totalSold = 0,
     this.averageRating = 0.0,
     this.reviewCount = 0,
+    this.availableBranchIds = const [],
+    this.branchStatuses = const {},
   });
 
   factory Menu.fromJson(Map<String, dynamic> json) {
@@ -192,6 +196,30 @@ class Menu {
       reviewCount: _parseInt(json['review_count']) ??
           _parseInt(json['total_reviews']) ??
           0,
+      availableBranchIds: json['available_branch_ids'] is List
+          ? (json['available_branch_ids'] as List)
+              .map((e) => _parseInt(e) ?? 0)
+              .where((id) => id > 0)
+              .toList()
+          : const [],
+      branchStatuses: (() {
+        final raw = json['branch_statuses'];
+        if (raw is! Map) {
+          return const <int, ({bool isAvailable, bool isVisibleOnline})>{};
+        }
+        final map = <int, ({bool isAvailable, bool isVisibleOnline})>{};
+        raw.forEach((k, v) {
+          final bid = _parseInt(k);
+          if (bid != null && bid > 0 && v is Map) {
+            map[bid] = (
+              isAvailable: v['is_available'] != false && v['is_available'] != 0,
+              isVisibleOnline:
+                  v['is_visible_online'] != false && v['is_visible_online'] != 0,
+            );
+          }
+        });
+        return map;
+      })(),
     );
   }
 

@@ -1186,11 +1186,13 @@ class _DynamicWidgetBuilderState extends ConsumerState<DynamicWidgetBuilder> {
 
     return AnimatedCard(
       onTap: () async {
-        int? branchId = product.branchId;
-        final nearestBranch = await ref.read(nearestBranchForBrandProvider(product.brandId).future);
-        if (nearestBranch != null) {
-          branchId = nearestBranch.id;
-        }
+        final branchId = await resolveNearestAvailableBranchId(
+          ref,
+          brandId: product.brandId,
+          availableBranchIds:
+              product is Product ? product.availableBranchIds : const [],
+          fallbackBranchId: product.branchId,
+        );
         if (mounted) {
           context.push(
             branchId == null

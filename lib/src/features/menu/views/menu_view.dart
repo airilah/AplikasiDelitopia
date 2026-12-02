@@ -1181,17 +1181,12 @@ class _MenuViewState extends ConsumerState<MenuView> {
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: () async {
-          int? targetBranchId = product.branchId;
-          final nearestBranch = ref
-              .read(nearestBranchForBrandProvider(product.brandId))
-              .valueOrNull;
-          if (nearestBranch != null) {
-            targetBranchId = nearestBranch.id;
-          } else {
-            final asyncBranch = await ref.read(
-                nearestBranchForBrandProvider(product.brandId).future);
-            if (asyncBranch != null) targetBranchId = asyncBranch.id;
-          }
+          final targetBranchId = await resolveNearestAvailableBranchId(
+            ref,
+            brandId: product.brandId,
+            availableBranchIds: product.availableBranchIds,
+            fallbackBranchId: product.branchId,
+          );
 
           if (mounted) {
             context.push(

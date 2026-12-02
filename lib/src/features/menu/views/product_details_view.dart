@@ -622,6 +622,82 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                       // Baris Outlet Cabang (Tepat di atas harga)
                       _buildBranchBar(context, lang, product),
 
+                      if (!product.canBeOrdered) ...[
+                        const SizedBox(height: 10),
+                        InkWell(
+                          onTap: () => _showBranchPickerBottomSheet(context, lang, product),
+                          borderRadius: BorderRadius.circular(10),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: !product.isVisibleOnline
+                                  ? const Color(0xFFFFFBEB)
+                                  : const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: !product.isVisibleOnline
+                                    ? const Color(0xFFFDE68A)
+                                    : const Color(0xFFE5E7EB),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  !product.isVisibleOnline
+                                      ? Icons.store_mall_directory_outlined
+                                      : Icons.info_outline_rounded,
+                                  size: 18,
+                                  color: !product.isVisibleOnline
+                                      ? const Color(0xFFD97706)
+                                      : const Color(0xFF6B7280),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        !product.isVisibleOnline
+                                            ? (lang == AppLanguage.indonesia
+                                                ? 'Tidak dijual di outlet ini'
+                                                : 'Not sold at this outlet')
+                                            : (lang == AppLanguage.indonesia
+                                                ? 'Sedang tidak tersedia di outlet ini'
+                                                : 'Currently unavailable at this outlet'),
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Color(0xFF1F2937),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        lang == AppLanguage.indonesia
+                                            ? 'Menu ini mungkin tersedia di cabang lain. Ketuk untuk ganti cabang.'
+                                            : 'This menu may be available at other branches. Tap to switch branch.',
+                                        style: const TextStyle(
+                                          fontSize: 11.5,
+                                          color: Color(0xFF4B5563),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 18,
+                                  color: Color(0xFF6B7280),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+
                       const SizedBox(height: 12),
 
                       // Price
@@ -772,16 +848,19 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
 
                   const SizedBox(width: 12),
 
-                  // Add to Cart Button - Fixed 48px Height
+                  // Add to Cart / Switch Branch Button - Fixed 48px Height
                   Expanded(
                     child: SizedBox(
                       height: 48,
                       child: ElevatedButton(
-                        onPressed: product.canBeOrdered && !_isAddingToCart
-                            ? () => _addToCart(product)
-                            : null,
+                        onPressed: !product.isVisibleOnline
+                            ? () => _showBranchPickerBottomSheet(context, lang, product)
+                            : (product.canBeOrdered && !_isAddingToCart
+                                ? () => _addToCart(product)
+                                : null),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: product.canBeOrdered
+                          backgroundColor: (!product.isVisibleOnline ||
+                                  product.canBeOrdered)
                               ? const Color(0xFFDD2222)
                               : Colors.grey[200],
                           elevation: 0,
@@ -800,15 +879,22 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                                 ),
                               )
                             : Text(
-                                product.canBeOrdered
-                                    ? tr.get('add_to_cart', lang)
-                                    : (lang == AppLanguage.indonesia
-                                        ? 'Tidak Tersedia'
-                                        : 'Unavailable'),
+                                !product.isVisibleOnline
+                                    ? (lang == AppLanguage.indonesia
+                                        ? 'Pilih Cabang Lain'
+                                        : 'Select Another Branch')
+                                    : (product.canBeOrdered
+                                        ? tr.get('add_to_cart', lang)
+                                        : (lang == AppLanguage.indonesia
+                                            ? 'Tidak Tersedia'
+                                            : 'Unavailable')),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: product.canBeOrdered ? Colors.white : Colors.grey[600],
+                                  color: (!product.isVisibleOnline ||
+                                          product.canBeOrdered)
+                                      ? Colors.white
+                                      : Colors.grey[600],
                                 ),
                               ),
                       ),
@@ -1198,16 +1284,34 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
       return;
     }
 
+    final branchStatuses = product.branchStatuses;
+    final visibleBranches = branchStatuses.isEmpty
+        ? brandBranches
+        : brandBranches
+            .where((b) => branchStatuses[b.id]?.isVisibleOnline ?? true)
+            .toList();
+    final candidateBranches =
+        visibleBranches.isNotEmpty ? visibleBranches : brandBranches;
+
     final pos = await ref.read(userPositionProvider.future);
     List<BranchWithDistance> sortedBranches = [];
     if (pos != null) {
       final locService = ref.read(locationServiceProvider);
       sortedBranches =
-          await locService.getBranchesByDistance(brandBranches, pos);
+          await locService.getBranchesByDistance(candidateBranches, pos);
     } else {
-      sortedBranches = brandBranches
+      sortedBranches = candidateBranches
           .map((b) => BranchWithDistance(branch: b, distance: double.infinity))
           .toList();
+    }
+
+    if (branchStatuses.isNotEmpty) {
+      sortedBranches.sort((a, b) {
+        final aAvail = branchStatuses[a.branch.id]?.isAvailable ?? true;
+        final bAvail = branchStatuses[b.branch.id]?.isAvailable ?? true;
+        if (aAvail != bAvail) return aAvail ? -1 : 1;
+        return 0;
+      });
     }
 
     if (!context.mounted) return;
@@ -1296,11 +1400,16 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                           final branch = item.branch;
                           final isSelected = branch.id ==
                               (_activeBranch?.id ?? product.branchesId);
+                          final isBranchAvailable =
+                              branchStatuses[branch.id]?.isAvailable ?? true;
                           final isOpen = branch.isOpenNow;
                           final showDistance = !item.distance.isInfinite;
-                          final isTerdekat = index == 0 && showDistance;
+                          final isTerdekat =
+                              index == 0 && showDistance && isBranchAvailable;
 
-                          return Container(
+                          return Opacity(
+                            opacity: isBranchAvailable ? 1.0 : 0.55,
+                            child: Container(
                             margin: EdgeInsets.only(
                               top: isTerdekat ? 10 : 0,
                               bottom: 14,
@@ -1468,6 +1577,19 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                                               ],
                                             ],
                                           ),
+                                          if (!isBranchAvailable) ...[
+                                            const SizedBox(height: 5),
+                                            Text(
+                                              lang == AppLanguage.indonesia
+                                                  ? 'Sedang tidak tersedia di outlet ini'
+                                                  : 'Currently unavailable at this outlet',
+                                              style: const TextStyle(
+                                                fontSize: 11.5,
+                                                fontWeight: FontWeight.w600,
+                                                color: Color(0xFF6B7280),
+                                              ),
+                                            ),
+                                          ],
                                           const SizedBox(height: 6),
                                           // Map Link
                                           InkWell(
@@ -1553,6 +1675,7 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                                   ),
                               ],
                             ),
+                          ),
                           );
                         },
                       ),

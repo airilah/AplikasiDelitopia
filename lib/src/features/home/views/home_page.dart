@@ -2144,8 +2144,14 @@ class _HomePageState extends ConsumerState<HomePage> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () {
-            final branchId = product.branchId;
+          onTap: () async {
+            final branchId = await resolveNearestAvailableBranchId(
+              ref,
+              brandId: product.brandId,
+              availableBranchIds: product.availableBranchIds,
+              fallbackBranchId: product.branchId,
+            );
+            if (!mounted) return;
             context.push(
               branchId == null
                   ? '/product/${product.id}'

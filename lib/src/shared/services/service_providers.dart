@@ -295,6 +295,39 @@ final nearestBranchForBrandProvider = FutureProvider.family<Branch?, int>((ref, 
   }
 });
 
+Future<int?> resolveNearestAvailableBranchId(
+  WidgetRef ref, {
+  required int brandId,
+  List<int> availableBranchIds = const [],
+  int? fallbackBranchId,
+}) async {
+  try {
+    final branches = await ref.read(branchesProvider.future);
+    final brandBranches = branches.where((b) => b.brandId == brandId).toList();
+    final filteredBranches = availableBranchIds.isNotEmpty
+        ? brandBranches.where((b) => availableBranchIds.contains(b.id)).toList()
+        : brandBranches;
+
+    if (filteredBranches.isEmpty) {
+      if (availableBranchIds.isNotEmpty) return availableBranchIds.first;
+      return fallbackBranchId;
+    }
+
+    final userPosition = await ref.read(userPositionProvider.future);
+    if (userPosition != null) {
+      final locationService = ref.read(locationServiceProvider);
+      final sorted = await locationService.getBranchesByDistance(
+          filteredBranches, userPosition);
+      if (sorted.isNotEmpty) return sorted.first.branch.id;
+    }
+
+    return filteredBranches.first.id;
+  } catch (_) {
+    if (availableBranchIds.isNotEmpty) return availableBranchIds.first;
+    return fallbackBranchId;
+  }
+}
+
 // User Points Balance Provider (uses new points API endpoint)
 final userPointsBalanceProvider = FutureProvider<int>((ref) async {
   final token = ref.watch(storageServiceProvider).getAuthToken();

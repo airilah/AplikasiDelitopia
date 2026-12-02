@@ -63,6 +63,7 @@ class Product {
   final int totalSold;
   final String? preparationTime;
   final List<String>? tags;
+  final List<int> availableBranchIds;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -94,6 +95,7 @@ class Product {
     this.totalSold = 0,
     this.preparationTime,
     this.tags,
+    this.availableBranchIds = const [],
     this.createdAt,
     this.updatedAt,
   });
@@ -181,6 +183,12 @@ class Product {
       tags: json['tags'] != null
           ? (json['tags'] as List).map((e) => e.toString()).toList()
           : null,
+      availableBranchIds: json['available_branch_ids'] is List
+          ? (json['available_branch_ids'] as List)
+              .map((e) => int.tryParse(e.toString()) ?? 0)
+              .where((id) => id > 0)
+              .toList()
+          : const [],
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at']?.toString() ?? '')
           : null,
