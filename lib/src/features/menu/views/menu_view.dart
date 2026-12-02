@@ -43,7 +43,7 @@ class MenuKey {
 
 // Provider for menus by brand and branch
 final menusByBrandBranchProvider =
-    FutureProvider.family<List<Menu>, MenuKey>((ref, key) async {
+    FutureProvider.autoDispose.family<List<Menu>, MenuKey>((ref, key) async {
   final menuService = ref.watch(menuServiceProvider);
   return menuService.getMenuByBranchAndBrand(
     type: 'brand',

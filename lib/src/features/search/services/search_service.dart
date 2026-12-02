@@ -122,7 +122,7 @@ class SearchService {
     if (_cachedBranches != null &&
         _cachedMenus != null &&
         _lastCacheTime != null &&
-        now.difference(_lastCacheTime!).inMinutes < 15) {
+        now.difference(_lastCacheTime!).inMinutes < 2) {
       return;
     }
 

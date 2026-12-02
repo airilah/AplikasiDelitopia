@@ -40,7 +40,7 @@ class ProductDetailsKey {
 
 // Get product details by ID
 final productDetailsProvider =
-    FutureProvider.family<Menu, ProductDetailsKey>((ref, key) async {
+    FutureProvider.autoDispose.family<Menu, ProductDetailsKey>((ref, key) async {
   final service = ref.read(menuServiceProvider);
   return service.getMenuById(key.menuId, branchId: key.branchId);
 });
