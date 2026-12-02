@@ -9,21 +9,19 @@ import '../../help/views/help_center_view.dart';
 import '../../legal/views/privacy_policy_view.dart';
 import '../../legal/views/terms_and_conditions_view.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/models/app_version_info.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/widgets/app_update_dialog.dart';
 
 class AboutUsView extends ConsumerWidget {
   const AboutUsView({super.key});
 
-  static const _partnershipEmail = 'delitopiamarketing4@gmail.com';
-  static const _websiteUrl = 'https://delitopiaindonesia.com';
-  static const _instagramUrl = 'https://www.instagram.com/sushikun.id';
-  static const _tiktokUrl = 'https://www.tiktok.com/@sushikun.id';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lang = ref.watch(appLanguageProvider);
     final isId = lang == AppLanguage.indonesia;
+    final aboutContact = ref.watch(appAboutContactProvider).valueOrNull ??
+        const AppAboutContactInfo();
 
     return BackButtonWrapper(
       backRoute: '/navigation?index=4',
@@ -52,9 +50,9 @@ class AboutUsView extends ConsumerWidget {
             const SizedBox(height: 16),
             _buildHelpCenterBanner(context, isId),
             const SizedBox(height: 16),
-            _buildCompanyInfoCard(isId),
+            _buildCompanyInfoCard(isId, aboutContact),
             const SizedBox(height: 16),
-            _buildFollowUsCard(isId),
+            _buildFollowUsCard(isId, aboutContact),
             const SizedBox(height: 16),
             _buildLegalCard(context, isId),
             const SizedBox(height: 32),
@@ -405,7 +403,7 @@ class AboutUsView extends ConsumerWidget {
     );
   }
 
-  Widget _buildCompanyInfoCard(bool isId) {
+  Widget _buildCompanyInfoCard(bool isId, AppAboutContactInfo aboutContact) {
     return _buildCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +413,7 @@ class AboutUsView extends ConsumerWidget {
           _buildInfoRow(
             icon: Icons.location_on_outlined,
             title: isId ? 'Kantor Operasional' : 'Operations Office',
-            value: 'Surabaya, Jawa Timur, Indonesia',
+            value: aboutContact.officeAddress,
             onTap: null,
           ),
           const Padding(
@@ -425,9 +423,9 @@ class AboutUsView extends ConsumerWidget {
           _buildInfoRow(
             icon: Icons.business_center_outlined,
             title: isId ? 'Kemitraan & Kerjasama Bisnis' : 'Business & Partnership Inquiries',
-            value: _partnershipEmail,
+            value: aboutContact.partnershipEmail,
             onTap: () => _launchEmail(
-              _partnershipEmail,
+              aboutContact.partnershipEmail,
               subject: isId
                   ? 'Kemitraan & Kerjasama Bisnis - Delitopia'
                   : 'Business & Partnership - Delitopia',
@@ -439,7 +437,7 @@ class AboutUsView extends ConsumerWidget {
     );
   }
 
-  Widget _buildFollowUsCard(bool isId) {
+  Widget _buildFollowUsCard(bool isId, AppAboutContactInfo aboutContact) {
     return _buildCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -463,17 +461,17 @@ class AboutUsView extends ConsumerWidget {
               _buildSocialButton(
                 icon: Icons.language_rounded,
                 label: 'Website',
-                onTap: () => _launchUrl(_websiteUrl),
+                onTap: () => _launchUrl(aboutContact.websiteUrl),
               ),
               _buildSocialButton(
                 icon: FontAwesomeIcons.instagram,
                 label: 'Instagram',
-                onTap: () => _launchUrl(_instagramUrl),
+                onTap: () => _launchUrl(aboutContact.instagramUrl),
               ),
               _buildSocialButton(
                 icon: FontAwesomeIcons.tiktok,
                 label: 'TikTok',
-                onTap: () => _launchUrl(_tiktokUrl),
+                onTap: () => _launchUrl(aboutContact.tiktokUrl),
               ),
             ],
           ),

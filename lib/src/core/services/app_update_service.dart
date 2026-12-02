@@ -25,6 +25,7 @@ class AppUpdateCheckResult {
   final List<String> whatsNew;
   final AppVersionInfo? versionInfo;
   final AppMaintenanceInfo? maintenance;
+  final AppAboutContactInfo? aboutContact;
 
   const AppUpdateCheckResult({
     required this.hasUpdate,
@@ -39,6 +40,7 @@ class AppUpdateCheckResult {
     this.whatsNew = const [],
     this.versionInfo,
     this.maintenance,
+    this.aboutContact,
   });
 
   factory AppUpdateCheckResult.upToDate({
@@ -153,6 +155,7 @@ class AppUpdateService {
             whatsNew: versionInfo.whatsNew,
             versionInfo: versionInfo,
             maintenance: versionInfo.maintenance,
+            aboutContact: versionInfo.aboutContact,
           );
         }
       }
@@ -327,5 +330,16 @@ final appMaintenanceProvider =
     StateNotifierProvider<AppMaintenanceNotifier, AppMaintenanceInfo?>((ref) {
   final service = ref.watch(appUpdateServiceProvider);
   return AppMaintenanceNotifier(service);
+});
+
+/// Dynamic official contact & social media info for About Us
+final appAboutContactProvider = FutureProvider<AppAboutContactInfo>((ref) async {
+  try {
+    final service = ref.watch(appUpdateServiceProvider);
+    final result = await service.checkUpdate();
+    return result.aboutContact ?? const AppAboutContactInfo();
+  } catch (_) {
+    return const AppAboutContactInfo();
+  }
 });
 

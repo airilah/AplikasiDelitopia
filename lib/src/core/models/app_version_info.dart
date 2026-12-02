@@ -12,6 +12,7 @@ class AppVersionInfo {
   final List<String> whatsNew;
   final bool? isUpdateAvailableFromServer;
   final AppMaintenanceInfo? maintenance;
+  final AppAboutContactInfo? aboutContact;
 
   const AppVersionInfo({
     required this.latestVersion,
@@ -26,6 +27,7 @@ class AppVersionInfo {
     this.whatsNew = const [],
     this.isUpdateAvailableFromServer,
     this.maintenance,
+    this.aboutContact,
   });
 
   factory AppVersionInfo.fromJson(Map<String, dynamic> json) {
@@ -64,6 +66,10 @@ class AppVersionInfo {
       whatsNew: parseWhatsNew(json['whats_new']),
       isUpdateAvailableFromServer: json['is_update_available'] as bool?,
       maintenance: parseMaintenance(json['maintenance']),
+      aboutContact: json['about_contact'] is Map<String, dynamic>
+          ? AppAboutContactInfo.fromJson(
+              json['about_contact'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -157,6 +163,43 @@ class AppMaintenanceInfo {
       launchDate: json['launch_date']?.toString() ?? 'Desember 2026',
       allowBrowsing: json['allow_browsing'] != false,
       contactWhatsapp: json['contact_whatsapp']?.toString() ?? '6281234567890',
+    );
+  }
+}
+
+/// Informasi Kontak & Sosial Media resmi Delitopia dari server
+class AppAboutContactInfo {
+  final String officeAddress;
+  final String partnershipEmail;
+  final String websiteUrl;
+  final String instagramUrl;
+  final String tiktokUrl;
+
+  const AppAboutContactInfo({
+    this.officeAddress = 'Surabaya, Jawa Timur, Indonesia',
+    this.partnershipEmail = 'delitopiamarketing4@gmail.com',
+    this.websiteUrl = 'https://delitopiaindonesia.com',
+    this.instagramUrl = 'https://www.instagram.com/sushikun.id',
+    this.tiktokUrl = 'https://www.tiktok.com/@sushikun.id',
+  });
+
+  factory AppAboutContactInfo.fromJson(Map<String, dynamic> json) {
+    String nonEmpty(dynamic v, String fallback) {
+      final s = v?.toString().trim() ?? '';
+      return s.isNotEmpty ? s : fallback;
+    }
+
+    return AppAboutContactInfo(
+      officeAddress:
+          nonEmpty(json['office_address'], 'Surabaya, Jawa Timur, Indonesia'),
+      partnershipEmail:
+          nonEmpty(json['partnership_email'], 'delitopiamarketing4@gmail.com'),
+      websiteUrl:
+          nonEmpty(json['website_url'], 'https://delitopiaindonesia.com'),
+      instagramUrl:
+          nonEmpty(json['instagram_url'], 'https://www.instagram.com/sushikun.id'),
+      tiktokUrl:
+          nonEmpty(json['tiktok_url'], 'https://www.tiktok.com/@sushikun.id'),
     );
   }
 }
