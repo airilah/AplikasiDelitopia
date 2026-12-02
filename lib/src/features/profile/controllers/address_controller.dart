@@ -1,15 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/services/storage_service.dart';
 import '../models/address_model.dart';
 import '../services/address_service.dart';
 
-// Provider for all addresses
-final addressesProvider = FutureProvider<List<Address>>((ref) async {
+// Provider for all addresses (scoped to auth token / user so switching accounts never leaks cached addresses)
+final addressesProvider = FutureProvider.autoDispose<List<Address>>((ref) async {
+  final storage = ref.watch(storageServiceProvider);
+  final token = storage.getAuthToken();
+  final userId = await storage.getUserId();
+  if (token == null || token.isEmpty || userId == null || userId <= 0) {
+    return const [];
+  }
   final addressService = ref.watch(addressServiceProvider);
   return addressService.getAddresses();
 });
 
 // Provider for default address
-final defaultAddressProvider = FutureProvider<Address?>((ref) async {
+final defaultAddressProvider = FutureProvider.autoDispose<Address?>((ref) async {
+  final storage = ref.watch(storageServiceProvider);
+  final token = storage.getAuthToken();
+  final userId = await storage.getUserId();
+  if (token == null || token.isEmpty || userId == null || userId <= 0) {
+    return null;
+  }
   final addressService = ref.watch(addressServiceProvider);
   return addressService.getDefaultAddress();
 });

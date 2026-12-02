@@ -15,6 +15,7 @@ import '../../../shared/services/pos_service.dart' as pos;
 import '../../cart/controllers/cart_controller.dart';
 import '../../menu/controllers/favorite_controller.dart';
 import '../../voucher/controllers/voucher_controller.dart' as vouchers;
+import '../controllers/address_controller.dart';
 import 'package:delitopia_v2/src/core/utils/helpers.dart';
 import '../../../core/widgets/app_dialog.dart';
 import 'change_password_view.dart';
@@ -784,6 +785,9 @@ class ProfileView extends ConsumerWidget {
       if (context.mounted) {
         ref.invalidate(currentUserProvider);
         ref.invalidate(cartProvider);
+        ref.invalidate(addressesProvider);
+        ref.invalidate(defaultAddressProvider);
+        ref.invalidate(addressControllerProvider);
         ref.invalidate(favoritesProvider);
         ref.invalidate(isFavoriteProvider);
         ref.invalidate(userPointsBalanceProvider);
