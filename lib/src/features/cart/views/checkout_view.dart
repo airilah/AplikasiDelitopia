@@ -2396,12 +2396,14 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
       }).toList();
 
       final subtotal = cart.subtotal;
-      final deliveryFee = _orderType == 'delivery' ? (_selectedDeliveryQuote?.amount ?? 0.0) : 0.0;
+      final deliveryFee = _orderType == 'delivery'
+          ? (_selectedDeliveryQuote?.amount ?? 0.0).roundToDouble()
+          : 0.0;
       final pricing = _computeOrderPricing(subtotal, deliveryFee);
       final service = pricing.service;
       final tax = pricing.tax;
       final discount = (_selectedVoucherDiscount ?? 0.0).roundToDouble();
-      final grandTotal = subtotal + deliveryFee;
+      final grandTotal = (subtotal + deliveryFee).roundToDouble();
       final finalTotal = pricing.finalTotal;
 
       if (_paymentMethod == 'qris' && finalTotal < 15000) {

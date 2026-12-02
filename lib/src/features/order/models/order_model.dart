@@ -947,7 +947,7 @@ class CreateOrderRequest {
 
   Map<String, dynamic> toJson() => {
         'date': date,
-        'grand_total': grandTotal,
+        'grand_total': grandTotal.roundToDouble(),
         'final_total': finalTotal,
         'discount': discount,
         'tax': tax,
@@ -966,7 +966,7 @@ class CreateOrderRequest {
         if (deliverLat != null) 'deliver_lat': deliverLat,
         if (deliverLong != null) 'deliver_long': deliverLong,
         if (grabDurationMinutes != null) 'grab_duration_minutes': grabDurationMinutes,
-        if (deliveryFee != null) 'delivery_fee': deliveryFee,
+        if (deliveryFee != null) 'delivery_fee': deliveryFee!.roundToDouble(),
       };
 }
 

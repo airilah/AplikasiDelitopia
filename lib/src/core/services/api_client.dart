@@ -313,6 +313,7 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? queryParameters,
     int maxRetries = 2,
+    bool allowNotFound = false,
   }) async {
     int attempts = 0;
     while (true) {
@@ -321,7 +322,19 @@ class ApiClient {
         final response = await _dio.get(
           path,
           queryParameters: queryParameters,
+          options: allowNotFound
+              ? Options(
+                  validateStatus: (status) =>
+                      status != null &&
+                      ((status >= 200 && status < 300) || status == 404),
+                )
+              : null,
         );
+        if (allowNotFound && response.statusCode == 404) {
+          return response.data is Map<String, dynamic>
+              ? response.data as Map<String, dynamic>
+              : {'success': false, 'data': null};
+        }
         return _handleResponse(response);
       } on DioException catch (e) {
         final isTransient = e.type == DioExceptionType.connectionTimeout ||

@@ -36,7 +36,7 @@ final orderReviewProvider =
   // Also query backend for real-time review moderation status
   try {
     final apiClient = ref.read(apiClientProvider);
-    final res = await apiClient.get('/reviews/order/$orderKey');
+    final res = await apiClient.get('/reviews/order/$orderKey', allowNotFound: true);
     if (res['success'] == true && res['data'] != null) {
       final remote = res['data'] as Map<String, dynamic>;
       final merged = {

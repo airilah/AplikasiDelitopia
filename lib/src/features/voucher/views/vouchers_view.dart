@@ -288,7 +288,11 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: ListTile(
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     leading: _buildThematicVoucherLeading(voucher),
@@ -385,6 +389,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                       _showUnclaimedVoucherDetailSheet(
                           voucher, type, canAfford);
                     },
+                    ),
                   ),
                 ),
               );
@@ -1502,6 +1507,10 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                         ),
                       ],
                     ),
+                    child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
                     child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 6),
@@ -1582,6 +1591,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                             ],
                           ),
                         ],
+                      ),
                       ),
                     ),
                   ),
