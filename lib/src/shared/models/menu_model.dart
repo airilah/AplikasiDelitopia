@@ -78,6 +78,7 @@ class Menu {
   final String? branchesOutlet;
   final String? branchesLocation;
   final bool isAvailable;
+  final bool isVisibleOnline;
   final bool canOrder;
   final String? unavailableReason;
   final String? unavailableNote;
@@ -108,6 +109,7 @@ class Menu {
     this.branchesOutlet,
     this.branchesLocation,
     this.isAvailable = true,
+    this.isVisibleOnline = true,
     this.canOrder = true,
     this.unavailableReason,
     this.unavailableNote,
@@ -120,9 +122,12 @@ class Menu {
     final bool available = json['is_available'] == true ||
         json['is_available'] == 1 ||
         (json['is_available'] == null && (json['is_active'] == 0 || json['is_active'] == null));
+    final bool visibleOnline = json['is_visible_online'] != false &&
+        json['is_visible_online'] != 0 &&
+        json['is_visible_online'] != '0';
     final bool orderable = json['can_order'] == true ||
         json['can_order'] == 1 ||
-        (json['can_order'] == null && available);
+        (json['can_order'] == null && available && visibleOnline);
 
     final parsedBrandId = _parseInt(json['brand_id']) ?? 0;
     final parsedBrandName = json['brand_name'] != null ? formatBrandName(json['brand_name']) : null;
@@ -167,6 +172,7 @@ class Menu {
       branchesOutlet: json['branches_outlet']?.toString(),
       branchesLocation: json['branches_location']?.toString(),
       isAvailable: available,
+      isVisibleOnline: visibleOnline,
       canOrder: orderable,
       unavailableReason: json['unavailable_reason']?.toString(),
       unavailableNote: json['unavailable_note']?.toString(),
@@ -227,7 +233,7 @@ class Menu {
   int? get branchId => branchesId;
   bool get isPopular => popularity == 1;
   bool get active => isActive == null || isActive == 0;
-  bool get canBeOrdered => isAvailable && canOrder;
+  bool get canBeOrdered => isAvailable && isVisibleOnline && canOrder;
 
   /// Check whether menu has an active promotional price
   bool get hasPromo =>

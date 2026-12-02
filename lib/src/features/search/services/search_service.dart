@@ -41,6 +41,7 @@ class _CachedMenu {
   final List<int> availableBranchIds;
   final String category;
   final String description;
+  final bool isAvailable;
   final String searchHaystack;
 
   _CachedMenu({
@@ -53,6 +54,7 @@ class _CachedMenu {
     this.availableBranchIds = const [],
     required this.category,
     required this.description,
+    this.isAvailable = true,
   }) : searchHaystack = '$name $category $description'.toLowerCase();
 }
 
@@ -238,21 +240,19 @@ class SearchService {
         final id = int.tryParse(item['id']?.toString() ?? '') ?? 0;
         if (id == 0) continue;
 
-        // Validasi status aktif menu
+        // Validasi status aktif & visibilitas online (Hide = tidak tampil di pencarian)
         final rawMenuActive = item['is_active'];
         if (rawMenuActive != null) {
           if (rawMenuActive == false || rawMenuActive == 0 || rawMenuActive == '0' || rawMenuActive == 'false') {
             continue;
           }
         }
-        final isAvailable = item['is_available'];
-        if (isAvailable == false || isAvailable == 0 || isAvailable == '0') {
+        final rawVisibleOnline = item['is_visible_online'];
+        if (rawVisibleOnline == false || rawVisibleOnline == 0 || rawVisibleOnline == '0' || rawVisibleOnline == 'false') {
           continue;
         }
-        final canOrder = item['can_order'];
-        if (canOrder == false || canOrder == 0 || canOrder == '0') {
-          continue;
-        }
+        final rawAvailable = item['is_available'];
+        final isAvailBool = !(rawAvailable == false || rawAvailable == 0 || rawAvailable == '0' || rawAvailable == 'false');
 
         final price = double.tryParse(item['price']?.toString() ?? '') ??
             double.tryParse(item['base_price']?.toString() ?? '') ??
@@ -320,6 +320,7 @@ class SearchService {
           availableBranchIds: availableBranchIds,
           category: item['category']?.toString() ?? '',
           description: item['description']?.toString() ?? '',
+          isAvailable: isAvailBool,
         ));
       }
 
@@ -529,13 +530,17 @@ class SearchService {
             branchId: branchId,
             branchName: branchName,
             isOpen: isOpen,
+            isAvailable: m.isAvailable,
             distanceInKm: minDistance,
           ),
         ));
       }
 
-      // Sort Menus: nearest distance first (seperti outlet), lalu skor relevansi sebagai tie-breaker
+      // Sort Menus: available first, then nearest distance, then relevance score
       scoredMenus.sort((a, b) {
+        if (a.item.isAvailable != b.item.isAvailable) {
+          return a.item.isAvailable ? -1 : 1;
+        }
         if (a.item.distanceInKm == null && b.item.distanceInKm == null) {
           return b.score.compareTo(a.score);
         }

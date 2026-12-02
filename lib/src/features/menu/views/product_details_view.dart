@@ -247,7 +247,7 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
 
     final detailKey = ProductDetailsKey(
       menuId: productId,
-      branchId: widget.branchId);
+      branchId: _activeBranch?.id.toString() ?? widget.branchId);
     final productAsync = ref.watch(productDetailsProvider(detailKey));
     final reviewsKey = MenuReviewsKey(menuId: productId);
     final reviewsAsync = ref.watch(menuReviewsProvider(reviewsKey));
@@ -477,18 +477,18 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                             decoration: BoxDecoration(
                               color: product.canBeOrdered
                                   ? const Color(0xFFE8F5E9)
-                                  : const Color(0xFFFFEBEE),
+                                  : const Color(0xFFF3F4F6),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               product.canBeOrdered
                                   ? (lang == AppLanguage.indonesia ? 'Tersedia' : 'Available')
-                                  : product.unavailableLabelFor(lang),
+                                  : (lang == AppLanguage.indonesia ? 'Tidak Tersedia' : 'Unavailable'),
                               style: TextStyle(
                                 fontSize: 11.5,
                                 color: product.canBeOrdered
                                     ? const Color(0xFF2E7D32)
-                                    : const Color(0xFFC62828),
+                                    : const Color(0xFF6B7280),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -802,7 +802,9 @@ class _ProductDetailsViewState extends ConsumerState<ProductDetailsView> {
                             : Text(
                                 product.canBeOrdered
                                     ? tr.get('add_to_cart', lang)
-                                    : product.unavailableLabelFor(lang),
+                                    : (lang == AppLanguage.indonesia
+                                        ? 'Tidak Tersedia'
+                                        : 'Unavailable'),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,

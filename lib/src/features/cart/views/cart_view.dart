@@ -571,18 +571,21 @@ class _CartViewState extends ConsumerState<CartView> {
           padding: const EdgeInsets.all(12),
           child: Row(
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: CachedImage(
-                imageUrl: item.menuImage ?? '',
-                width: 80,
-                height: 80,
-                fit: BoxFit.cover,
-                errorWidget: Container(
+            Opacity(
+              opacity: item.canOrder ? 1.0 : 0.48,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: CachedImage(
+                  imageUrl: item.menuImage ?? '',
                   width: 80,
                   height: 80,
-                  color: Colors.grey[200],
-                  child: const Icon(Icons.fastfood, size: 40, color: Colors.grey),
+                  fit: BoxFit.cover,
+                  errorWidget: Container(
+                    width: 80,
+                    height: 80,
+                    color: Colors.grey[200],
+                    child: const Icon(Icons.fastfood, size: 40, color: Colors.grey),
+                  ),
                 ),
               ),
             ),
@@ -603,6 +606,19 @@ class _CartViewState extends ConsumerState<CartView> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (!item.canOrder) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      lang == AppLanguage.indonesia
+                          ? 'Tidak tersedia di outlet ini — hapus untuk lanjut'
+                          : 'Unavailable at this outlet — remove to continue',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFB45309),
+                      ),
+                    ),
+                  ],
                   if (item.notes != null && item.notes!.isNotEmpty) ...[
                     Text(
                       item.notes!,
@@ -781,11 +797,12 @@ class _CartViewState extends ConsumerState<CartView> {
           Builder(builder: (context) {
             final maintenance = ref.watch(appMaintenanceProvider);
             final isMaintenance = maintenance?.isActive == true;
+            final hasUnavailable = cart.hasUnavailableItems;
 
             return SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: cart.items.isEmpty
+                onPressed: cart.items.isEmpty || hasUnavailable
                     ? null
                     : (isMaintenance
                         ? () async {
@@ -809,6 +826,7 @@ class _CartViewState extends ConsumerState<CartView> {
                   backgroundColor: isMaintenance
                       ? const Color(0xFFEA580C)
                       : const Color(0xFFDD2222),
+                  disabledBackgroundColor: Colors.grey[300],
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -816,11 +834,15 @@ class _CartViewState extends ConsumerState<CartView> {
                   ),
                 ),
                 child: Text(
-                  isMaintenance
+                  hasUnavailable
                       ? (lang == AppLanguage.indonesia
-                          ? 'Pemesanan Dibuka ${maintenance?.launchDate ?? "Desember 2026"}'
-                          : 'Ordering Opens ${maintenance?.launchDate ?? "December 2026"}')
-                      : tr.get('continue_to_payment', lang),
+                          ? 'Hapus menu tidak tersedia untuk lanjut'
+                          : 'Remove unavailable items to continue')
+                      : (isMaintenance
+                          ? (lang == AppLanguage.indonesia
+                              ? 'Pemesanan Dibuka ${maintenance?.launchDate ?? "Desember 2026"}'
+                              : 'Ordering Opens ${maintenance?.launchDate ?? "December 2026"}')
+                          : tr.get('continue_to_payment', lang)),
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.normal,

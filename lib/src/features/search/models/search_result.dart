@@ -9,6 +9,7 @@ class SearchMenuItem {
   final int branchId;
   final String branchName;
   final bool isOpen;
+  final bool isAvailable;
   final double? distanceInKm;
 
   const SearchMenuItem({
@@ -19,6 +20,7 @@ class SearchMenuItem {
     required this.branchId,
     required this.branchName,
     required this.isOpen,
+    this.isAvailable = true,
     this.distanceInKm,
   });
 

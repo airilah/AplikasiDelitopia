@@ -305,10 +305,11 @@ class _MenuViewState extends ConsumerState<MenuView> {
   }
 
   List<Menu> _filterMenusBySearch(List<Menu> menus) {
+    final visibleMenus = menus.where((m) => m.isVisibleOnline).toList();
     final query = _searchController.text.toLowerCase();
-    if (query.isEmpty) return menus;
+    if (query.isEmpty) return visibleMenus;
 
-    return menus
+    return visibleMenus
         .where((m) =>
             m.name.toLowerCase().contains(query) ||
             m.description.toLowerCase().contains(query) ||
@@ -2245,31 +2246,39 @@ class _MenuViewState extends ConsumerState<MenuView> {
   }
 
   Widget _buildMenuItemRow(Menu menu) {
+    final isEnabled = menu.canBeOrdered;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 3.5),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isEnabled ? Colors.white : const Color(0xFFF3F4F6),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 4,
-            offset: const Offset(0, 1.5),
-          ),
-        ],
+        boxShadow: isEnabled
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1.5),
+                ),
+              ]
+            : null,
       ),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push(
-            '/product/${menu.id}?branchId=${menu.branchesId ?? (_activeBranchId ?? widget.branchId)}',
-          ),
+          onTap: isEnabled
+              ? () => context.push(
+                    '/product/${menu.id}?branchId=${menu.branchesId ?? (_activeBranchId ?? widget.branchId)}',
+                  )
+              : null,
           borderRadius: BorderRadius.circular(12),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
+          child: Opacity(
+            opacity: isEnabled ? 1.0 : 0.48,
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
                 // Image (dikecilkan dari 90x90 ke 70x70)
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -2415,45 +2424,27 @@ class _MenuViewState extends ConsumerState<MenuView> {
                               showBadge: true,
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          menu.canBeOrdered
-                              ? Material(
-                                  color: const Color(0xFFDD2222),
-                                  borderRadius: BorderRadius.circular(6),
-                                  child: InkWell(
-                                    onTap: () {
-                                      _addToCart(menu);
-                                    },
-                                    borderRadius: BorderRadius.circular(6),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(6),
-                                      child: const Icon(
-                                        Icons.add,
-                                        color: Colors.white,
-                                        size: 14,
-                                      ),
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[200],
-                                    borderRadius: BorderRadius.circular(6),
-                                    border:
-                                        Border.all(color: Colors.grey[350]!),
-                                  ),
-                                  child: Text(
-                                    menu.unavailableLabelFor(
-                                        ref.watch(appLanguageProvider)),
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.normal,
-                                      fontSize: 11,
-                                    ),
+                          if (isEnabled) ...[
+                            const SizedBox(width: 8),
+                            Material(
+                              color: const Color(0xFFDD2222),
+                              borderRadius: BorderRadius.circular(6),
+                              child: InkWell(
+                                onTap: () {
+                                  _addToCart(menu);
+                                },
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  child: const Icon(
+                                    Icons.add,
+                                    color: Colors.white,
+                                    size: 14,
                                   ),
                                 ),
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ],
@@ -2461,6 +2452,7 @@ class _MenuViewState extends ConsumerState<MenuView> {
                 ),
               ],
             ),
+          ),
           ),
         ),
       ));

@@ -109,6 +109,8 @@ class Cart {
 
   bool get isNotEmpty => items.isNotEmpty;
 
+  bool get hasUnavailableItems => items.any((item) => !item.canOrder);
+
   Cart copyWith({
     int? id,
     int? userId,
@@ -152,6 +154,8 @@ class CartItem {
   final int? prepTimeMin;
   final int? prepTimeMax;
   final String? category;
+  final bool isAvailable;
+  final bool isVisibleOnline;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -176,9 +180,13 @@ class CartItem {
     this.prepTimeMin,
     this.prepTimeMax,
     this.category,
+    this.isAvailable = true,
+    this.isVisibleOnline = true,
     required this.createdAt,
     required this.updatedAt,
   });
+
+  bool get canOrder => isAvailable && isVisibleOnline;
 
   /// Target Menu ID yang valid untuk detail produk
   int get targetMenuId {
@@ -338,6 +346,9 @@ class CartItem {
       category: json['category']?.toString() ??
           menuData?['category']?.toString() ??
           bmiData?['menu_template']?['category']?.toString(),
+      isAvailable: json['is_available'] != false && json['is_available'] != 0,
+      isVisibleOnline: json['is_visible_online'] != false &&
+          json['is_visible_online'] != 0,
       createdAt: json['created_at'] != null
           ? DateTime.tryParse(json['created_at']?.toString() ?? '') ??
               DateTime.now()

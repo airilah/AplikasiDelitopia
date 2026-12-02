@@ -546,21 +546,27 @@ class _GlobalSearchViewState extends ConsumerState<GlobalSearchView> {
     SearchMenuItem menu,
     AppLanguage lang,
   ) {
+    final isEnabled = menu.isAvailable;
+
     return InkWell(
-      onTap: () {
-        context.push('/product/${menu.menuId}?branchId=${menu.branchId}');
-      },
+      onTap: isEnabled
+          ? () {
+              context.push('/product/${menu.menuId}?branchId=${menu.branchId}');
+            }
+          : null,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isEnabled ? Colors.white : const Color(0xFFF3F4F6),
           border: Border(
             bottom: BorderSide(color: Colors.grey.shade100, width: 1.0),
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: Opacity(
+          opacity: isEnabled ? 1.0 : 0.48,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             // Baris 1: Nama Menu & Jarak
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -658,6 +664,7 @@ class _GlobalSearchViewState extends ConsumerState<GlobalSearchView> {
               ],
             ),
           ],
+        ),
         ),
       ),
     );

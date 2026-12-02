@@ -49,43 +49,52 @@ class FavoritesView extends ConsumerWidget {
                   final favorite = favorites[index];
                   final menu = favorite.menu;
 
-                  if (menu == null) {
+                  if (menu == null || !menu.isVisibleOnline) {
                     return const SizedBox.shrink();
                   }
 
+                  final isEnabled = menu.canBeOrdered;
+
                   return Card(
                     margin: const EdgeInsets.only(bottom: 8),
-                    elevation: 1.5,
+                    elevation: isEnabled ? 1.5 : 0,
+                    color: isEnabled ? Colors.white : const Color(0xFFF3F4F6),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: InkWell(
-                      onTap: () {
-                        final branches = ref.read(branchesProvider).valueOrNull;
-                        final targetBranchId = menu.branchesId ?? menu.branchId;
-                        if (branches != null && targetBranchId != null) {
-                          final matchingBranches =
-                              branches.where((b) => b.id == targetBranchId);
-                          if (matchingBranches.isNotEmpty) {
-                            final branch = matchingBranches.first;
-                            ref.read(selectedBranchProvider.notifier).state =
-                                branch;
-                            ref.read(selectedBrandProvider.notifier).state =
-                                Brand(
-                              id: branch.brandId,
-                              name: branch.brandName,
-                              logo: branch.brandLogo ?? '',
-                              service: 0,
-                              tax: 0,
-                              category: const []);
-                          }
-                        }
+                      onTap: isEnabled
+                          ? () {
+                              final branches =
+                                  ref.read(branchesProvider).valueOrNull;
+                              final targetBranchId =
+                                  menu.branchesId ?? menu.branchId;
+                              if (branches != null && targetBranchId != null) {
+                                final matchingBranches = branches
+                                    .where((b) => b.id == targetBranchId);
+                                if (matchingBranches.isNotEmpty) {
+                                  final branch = matchingBranches.first;
+                                  ref
+                                      .read(selectedBranchProvider.notifier)
+                                      .state = branch;
+                                  ref
+                                      .read(selectedBrandProvider.notifier)
+                                      .state = Brand(
+                                    id: branch.brandId,
+                                    name: branch.brandName,
+                                    logo: branch.brandLogo ?? '',
+                                    service: 0,
+                                    tax: 0,
+                                    category: const []);
+                                }
+                              }
 
-                        final branchQuery = targetBranchId != null
-                            ? '?branchId=$targetBranchId'
-                            : '';
-                        context.push('/product/${menu.id}$branchQuery');
-                      },
+                              final branchQuery = targetBranchId != null
+                                  ? '?branchId=$targetBranchId'
+                                  : '';
+                              context.push('/product/${menu.id}$branchQuery');
+                            }
+                          : null,
                       borderRadius: BorderRadius.circular(12),
                       child: Padding(
                         padding: const EdgeInsets.all(8),
@@ -93,7 +102,9 @@ class FavoritesView extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             // Menu Image
-                            ClipRRect(
+                            Opacity(
+                              opacity: isEnabled ? 1.0 : 0.48,
+                              child: ClipRRect(
                               borderRadius: BorderRadius.circular(8),
                               child: menu.photo.isNotEmpty
                                   ? CachedImage(
@@ -123,11 +134,14 @@ class FavoritesView extends ConsumerWidget {
                                       ),
                                     ),
                             ),
+                            ),
                             const SizedBox(width: 10),
 
                             // Menu Details (matching compact style)
                             Expanded(
-                              child: Column(
+                              child: Opacity(
+                                opacity: isEnabled ? 1.0 : 0.48,
+                                child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -205,6 +219,7 @@ class FavoritesView extends ConsumerWidget {
                                     showBadge: true,
                                   ),
                                 ],
+                              ),
                               ),
                             ),
 
