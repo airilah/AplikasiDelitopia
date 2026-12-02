@@ -49,6 +49,7 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>com.delitopia.aplikasi</string>
+				<string>delitopia</string>
 			</array>
 		</dict>
 	</array>
