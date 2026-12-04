@@ -1387,7 +1387,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                             tr.get('subtotal', lang), cart.originalSubtotal),
                         if (promoSavings > 0)
                           _buildSummaryRow(
-                            isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
+                            isIndo ? 'Diskon Menu' : 'Menu Discount',
                             -promoSavings,
                             isDiscount: true,
                           ),
@@ -1428,18 +1428,13 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                       _buildSummaryRow(
                         lang == AppLanguage.indonesia ? 'Biaya Kemasan' : 'Packaging Fee',
                         pricing.packingFee,
-                        onInfoTap: () {
-                          final t1 = activeBranch?.packingFeeTier1 ?? 3000;
-                          final t2 = activeBranch?.packingFeeTier2 ?? 5000;
-                          final t3 = activeBranch?.packingFeeTier3 ?? 7000;
-                          _showFeeInfoDialog(
-                            title: lang == AppLanguage.indonesia ? 'Biaya Kemasan' : 'Packaging Fee',
-                            message: lang == AppLanguage.indonesia
-                                ? 'Biaya kemasan untuk pesanan Bawa Pulang & Pesan Antar:\n• 1–3 item: ${_formatRupiah(t1.toDouble())}\n• 4–6 item: ${_formatRupiah(t2.toDouble())}\n• > 6 item: ${_formatRupiah(t3.toDouble())}'
-                                : 'Packaging fee for Take Away & Delivery orders:\n• 1–3 items: ${_formatRupiah(t1.toDouble())}\n• 4–6 items: ${_formatRupiah(t2.toDouble())}\n• > 6 items: ${_formatRupiah(t3.toDouble())}',
-                            isIndo: lang == AppLanguage.indonesia,
-                          );
-                        },
+                        onInfoTap: () => _showFeeInfoDialog(
+                          title: lang == AppLanguage.indonesia ? 'Biaya Kemasan' : 'Packaging Fee',
+                          message: lang == AppLanguage.indonesia
+                              ? 'Biaya kemasan diterapkan untuk penyediaan wadah serta perlengkapan pengemasan higienis pada layanan Bawa Pulang dan Pesan Antar.'
+                              : 'A packaging fee is applied to provide hygienic food containers and packaging supplies for Take Away and Delivery orders.',
+                          isIndo: lang == AppLanguage.indonesia,
+                        ),
                       ),
                     if (_orderType == 'delivery' && (_tempDeliveryAddress != null || _selectedAddressId != null))
                       Padding(

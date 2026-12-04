@@ -2630,7 +2630,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
             _paymentRow('Subtotal', order.subtotal + order.totalPromoSavings),
             if (order.totalPromoSavings > 0)
               _paymentRow(
-                isIndo ? 'Diskon Promo Menu' : 'Menu Promo Discount',
+                isIndo ? 'Diskon Menu' : 'Menu Discount',
                 -order.totalPromoSavings,
                 isDiscount: true,
               ),
@@ -2673,8 +2673,8 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   context,
                   title: isIndo ? 'Biaya Kemasan' : 'Packaging Fee',
                   message: isIndo
-                      ? 'Biaya kemasan untuk pesanan Bawa Pulang & Pesan Antar berdasarkan jumlah item.'
-                      : 'Packaging fee for Take Away & Delivery orders based on item quantity.',
+                      ? 'Biaya kemasan diterapkan untuk penyediaan wadah serta perlengkapan pengemasan higienis pada layanan Bawa Pulang dan Pesan Antar.'
+                      : 'A packaging fee is applied to provide hygienic food containers and packaging supplies for Take Away and Delivery orders.',
                   isIndo: isIndo,
                 ),
               ),
@@ -4548,8 +4548,8 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           if (order.totalPromoSavings > 0)
                             _receiptTotalRow(
                                 isIndo
-                                    ? 'Diskon Promo Menu'
-                                    : 'Menu Promo Discount',
+                                    ? 'Diskon Menu'
+                                    : 'Menu Discount',
                                 '-Rp ${Helpers.formatNumber(order.totalPromoSavings)}',
                                 isDiscount: true),
                           if (order.discount > 0)
