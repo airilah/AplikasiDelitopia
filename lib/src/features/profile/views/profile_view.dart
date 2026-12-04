@@ -225,7 +225,10 @@ class ProfileView extends ConsumerWidget {
               ),
 
             if (!hasAnyActionCard)
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+
+            _buildLevelProgressStrip(context, user: user, lang: lang),
+            const SizedBox(height: 10),
 
             // Compact Side-by-Side Quick Action Bar (Points & Member QR)
             Padding(
@@ -554,6 +557,157 @@ class ProfileView extends ConsumerWidget {
       ));
   }
 
+  ({
+    List<Color> gradientColors,
+    Color accentColor,
+    Color ringColor,
+    String badgeEmoji,
+    String levelLabel,
+  }) _resolveLevelTheme(String? rawLevel) {
+    final lower = (rawLevel ?? 'bronze').trim().toLowerCase();
+    if (lower.contains('platinum')) {
+      return (
+        gradientColors: const [Color(0xFF5B21B6), Color(0xFF1E1B4B)],
+        accentColor: const Color(0xFF6D28D9),
+        ringColor: const Color(0xFFC4B5FD),
+        badgeEmoji: '💎',
+        levelLabel: 'Platinum',
+      );
+    }
+    if (lower.contains('gold')) {
+      return (
+        gradientColors: const [Color(0xFFD97706), Color(0xFF92400E)],
+        accentColor: const Color(0xFFB45309),
+        ringColor: const Color(0xFFFDE68A),
+        badgeEmoji: '🥇',
+        levelLabel: 'Gold',
+      );
+    }
+    if (lower.contains('silver')) {
+      return (
+        gradientColors: const [Color(0xFF64748B), Color(0xFF334155)],
+        accentColor: const Color(0xFF475569),
+        ringColor: const Color(0xFFE2E8F0),
+        badgeEmoji: '🥈',
+        levelLabel: 'Silver',
+      );
+    }
+    return (
+      gradientColors: const [Color(0xFF9C5221), Color(0xFF6B3410)],
+      accentColor: const Color(0xFF9C5221),
+      ringColor: const Color(0xFFF3C59B),
+      badgeEmoji: '🥉',
+      levelLabel: 'Bronze',
+    );
+  }
+
+  String _formatRupiahCompact(double value) {
+    final rounded = value.round().toString();
+    final formatted = rounded.replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+    return 'Rp $formatted';
+  }
+
+  Widget _buildLevelProgressStrip(
+    BuildContext context, {
+    required dynamic user,
+    required AppLanguage lang,
+  }) {
+    final theme = _resolveLevelTheme(user.levelName);
+    final isIndo = lang == AppLanguage.indonesia;
+    final double requiredAmount = (user.purchaseRequired as num).toDouble();
+    final double currentAmount = (user.purchaseCurrent as num).toDouble();
+    final double remainingAmount = (user.purchaseRemaining as num).toDouble();
+    final double progress = user.isMaxLevel == true
+        ? 1.0
+        : (requiredAmount > 0 ? (currentAmount / requiredAmount).clamp(0.0, 1.0) : 0.0);
+    final nextLevel = (user.nextLevelName as String?)?.trim();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: AnimatedCard(
+        onTap: () => context.push(AppRouter.memberQr),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: theme.accentColor.withValues(alpha: 0.22),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.03),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: theme.gradientColors),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${theme.badgeEmoji} ${theme.levelLabel}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      user.isMaxLevel == true
+                          ? (isIndo ? 'Level tertinggi tercapai' : 'Highest tier reached')
+                          : (nextLevel != null && nextLevel.isNotEmpty
+                              ? (isIndo
+                                  ? 'Belanja ${_formatRupiahCompact(remainingAmount)} lagi ke $nextLevel'
+                                  : 'Spend ${_formatRupiahCompact(remainingAmount)} more for $nextLevel')
+                              : (isIndo ? 'Lihat benefit & progres level' : 'View level benefits & progress')),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: Color(0xFF94A3B8),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: theme.accentColor.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation<Color>(theme.accentColor),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildProfileHeader(
     BuildContext context, {
     required dynamic user,
@@ -563,6 +717,7 @@ class ProfileView extends ConsumerWidget {
   }) {
     const avatarSize = 92.0;
     final avatarTop = headerHeight - 46;
+    final levelTheme = _resolveLevelTheme(user.levelName);
 
     return SizedBox(
       height: headerHeight + 52,
@@ -572,11 +727,11 @@ class ProfileView extends ConsumerWidget {
           Container(
             height: headerHeight,
             width: double.infinity,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFDD2222), Color(0xFFB91C1C)],
+                colors: levelTheme.gradientColors,
               ),
             ),
             child: Stack(
@@ -613,14 +768,43 @@ class ProfileView extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          tr.get('profile_title', lang),
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 0.8,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              tr.get('profile_title', lang),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                color: Colors.white,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            InkWell(
+                              onTap: () => context.push(AppRouter.memberQr),
+                              borderRadius: BorderRadius.circular(999),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: levelTheme.ringColor.withValues(alpha: 0.85),
+                                    width: 1,
+                                  ),
+                                ),
+                                child: Text(
+                                  '${levelTheme.badgeEmoji} ${levelTheme.levelLabel}',
+                                  style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         IconButton(
                           icon: const Icon(
@@ -639,7 +823,13 @@ class ProfileView extends ConsumerWidget {
           Positioned(
             left: 26,
             top: avatarTop,
-            child: _buildProfileAvatar(context, user, lang, avatarSize),
+            child: _buildProfileAvatar(
+              context,
+              user,
+              lang,
+              avatarSize,
+              ringColor: levelTheme.ringColor,
+            ),
           ),
           Positioned(
             left: 128,
@@ -723,8 +913,9 @@ class ProfileView extends ConsumerWidget {
     BuildContext context,
     dynamic user,
     AppLanguage lang,
-    double size,
-  ) {
+    double size, {
+    Color ringColor = Colors.white,
+  }) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -734,7 +925,7 @@ class ProfileView extends ConsumerWidget {
           padding: const EdgeInsets.all(2.5),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white,
+            color: ringColor,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.16),

@@ -49,6 +49,13 @@ class User {
   final bool profileCompleted;
   final DateTime? createdAt;
   final DateTime? updatedAt;
+  final String levelName;
+  final String levelIcon;
+  final String? nextLevelName;
+  final bool isMaxLevel;
+  final double purchaseCurrent;
+  final double purchaseRequired;
+  final double purchaseRemaining;
 
   User({
     required this.id,
@@ -67,6 +74,13 @@ class User {
     this.profileCompleted = false,
     this.createdAt,
     this.updatedAt,
+    this.levelName = 'Bronze',
+    this.levelIcon = '🥉',
+    this.nextLevelName,
+    this.isMaxLevel = false,
+    this.purchaseCurrent = 0,
+    this.purchaseRequired = 0,
+    this.purchaseRemaining = 0,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -84,6 +98,19 @@ class User {
     final bool isPhoneVerified = json['phone_verified'] != null
         ? _parseBool(json['phone_verified'])
         : (json['phone_verified_at'] != null);
+
+    final levelMap = json['level'] is Map<String, dynamic>
+        ? json['level'] as Map<String, dynamic>
+        : (json['user_level'] is Map<String, dynamic>
+            ? json['user_level'] as Map<String, dynamic>
+            : null);
+    final xpMap = json['xp_progress'] is Map<String, dynamic>
+        ? json['xp_progress'] as Map<String, dynamic>
+        : null;
+    final parsedLevelName = levelMap?['name']?.toString() ??
+        xpMap?['current_level']?.toString() ??
+        'Bronze';
+    final parsedLevelIcon = levelMap?['icon']?.toString() ?? '🥉';
 
     return User(
       id: _parseInt(json['id']) ?? 0,
@@ -112,7 +139,14 @@ class User {
           : null,
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'])
-          : null);
+          : null,
+      levelName: parsedLevelName,
+      levelIcon: parsedLevelIcon,
+      nextLevelName: xpMap?['next_level']?.toString(),
+      isMaxLevel: _parseBool(xpMap?['is_max_level']),
+      purchaseCurrent: _parseDouble(xpMap?['purchase_current']) ?? 0,
+      purchaseRequired: _parseDouble(xpMap?['purchase_required']) ?? 0,
+      purchaseRemaining: _parseDouble(xpMap?['purchase_remaining']) ?? 0);
   }
 
   Map<String, dynamic> toJson() {
@@ -166,7 +200,14 @@ class User {
       emailVerified: emailVerified ?? this.emailVerified,
       phoneVerified: phoneVerified ?? this.phoneVerified,
       hasPassword: hasPassword ?? this.hasPassword,
-      profileCompleted: profileCompleted ?? this.profileCompleted);
+      profileCompleted: profileCompleted ?? this.profileCompleted,
+      levelName: levelName,
+      levelIcon: levelIcon,
+      nextLevelName: nextLevelName,
+      isMaxLevel: isMaxLevel,
+      purchaseCurrent: purchaseCurrent,
+      purchaseRequired: purchaseRequired,
+      purchaseRemaining: purchaseRemaining);
   }
 
   // Getter for compatibility
