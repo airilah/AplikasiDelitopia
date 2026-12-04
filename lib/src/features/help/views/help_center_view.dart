@@ -939,10 +939,10 @@ class _HelpCenterViewState extends ConsumerState<HelpCenterView> {
         categoryId: 3,
         questionId: 'Kapan saya mendapatkan poin?',
         answerId:
-            'Poin masuk otomatis setelah pesanan berstatus selesai dan lunas. Perhitungan standar yaitu Rp 1.000 subtotal belanja = 1 poin.',
+            'Poin masuk otomatis setelah pesanan berstatus selesai dan lunas. Perhitungan standar yaitu Rp 10.000 subtotal belanja = 1 poin.',
         questionEn: 'When do I earn points?',
         answerEn:
-            'Points are added automatically once the order is completed and paid. Every Rp 1,000 spend = 1 point.',
+            'Points are added automatically once the order is completed and paid. Every Rp 10,000 spend = 1 point.',
         isPopular: true,
       ),
       HelpFaqItem(

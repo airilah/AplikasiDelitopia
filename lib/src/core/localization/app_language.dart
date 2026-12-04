@@ -263,7 +263,7 @@ class tr {
         'Poin didapat setelah pesanan selesai dan pembayaran lunas.',
     'point_terms_subtotal':
         'Perhitungan poin menggunakan subtotal sebelum pajak dan layanan.',
-    'point_terms_rate': 'Rp 1.000 = 1 poin.',
+    'point_terms_rate': 'Rp 10.000 = 1 poin.',
     'point_terms_redeem':
         'Poin dapat digunakan untuk menukar voucher yang tersedia.',
     'point_terms_expiry':
@@ -296,7 +296,7 @@ class tr {
     // Points & History
     'points_earned_total': 'Poin Didapat (Total)',
     'points_used_total': 'Poin Digunakan (Total)',
-    'points_rate_note': '1 Poin = Rp 1.000. Poin dapat ditukar dengan voucher.',
+    'points_rate_note': 'Rp 10.000 belanja = 1 poin. Poin dapat ditukar dengan voucher.',
     'filter_all_transactions': 'Semua Transaksi',
     'filter_points_earned': 'Poin Didapat',
     'filter_points_used': 'Poin Digunakan',
@@ -1125,7 +1125,7 @@ class tr {
         'Points are earned after the order is completed and payment is paid.',
     'point_terms_subtotal':
         'Points are calculated from subtotal before tax and service fee.',
-    'point_terms_rate': 'Rp 1,000 = 1 point.',
+    'point_terms_rate': 'Rp 10,000 = 1 point.',
     'point_terms_redeem':
         'Points can be used to redeem available vouchers.',
     'point_terms_expiry':
@@ -1155,7 +1155,7 @@ class tr {
     // Points & History
     'points_earned_total': 'Points Earned (Total)',
     'points_used_total': 'Points Used (Total)',
-    'points_rate_note': '1 Point = Rp 1,000. Points can be redeemed for vouchers.',
+    'points_rate_note': 'Rp 10,000 spend = 1 point. Points can be redeemed for vouchers.',
     'filter_all_transactions': 'All Transactions',
     'filter_points_earned': 'Points Earned',
     'filter_points_used': 'Points Used',
