@@ -248,6 +248,7 @@ class Order {
   final double? deliverLat;
   final double? deliverLong;
   final double deliveryFee;
+  final double packingFee;
 
   final double totalPrice;
   final double taxAmount;
@@ -401,6 +402,7 @@ class Order {
             _parseDouble(json['destination_long']) ??
             _parseDouble(json['destination']?['long']),
         deliveryFee: _parseDouble(json['delivery_fee']) ?? 0.0,
+        packingFee: _parseDouble(json['packing_fee']) ?? 0.0,
         totalPrice: grandTotal,
         taxAmount: taxVal,
         serviceAmount: serviceVal,
@@ -504,6 +506,7 @@ class Order {
       if (deliverLat != null) 'deliver_lat': deliverLat,
       if (deliverLong != null) 'deliver_long': deliverLong,
       'delivery_fee': deliveryFee,
+      'packing_fee': packingFee,
       'total_price': totalPrice,
       'discount': discount,
       'final_price': finalPrice,
@@ -943,7 +946,10 @@ class CreateOrderRequest {
     this.deliverLong,
     this.grabDurationMinutes,
     this.deliveryFee,
+    this.packingFee,
   });
+
+  final double? packingFee;
 
   Map<String, dynamic> toJson() => {
         'date': date,
@@ -967,6 +973,7 @@ class CreateOrderRequest {
         if (deliverLong != null) 'deliver_long': deliverLong,
         if (grabDurationMinutes != null) 'grab_duration_minutes': grabDurationMinutes,
         if (deliveryFee != null) 'delivery_fee': deliveryFee!.roundToDouble(),
+        if (packingFee != null) 'packing_fee': packingFee!.roundToDouble(),
       };
 }
 

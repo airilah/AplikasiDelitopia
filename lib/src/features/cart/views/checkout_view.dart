@@ -58,9 +58,15 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
     double service,
     double tax,
     double netDeliveryFee,
+    double packingFee,
     double rounding,
     double finalTotal,
-  }) _computeOrderPricing(double subtotal, double deliveryFee) {
+  }) _computeOrderPricing(
+    double subtotal,
+    double deliveryFee, {
+    Branch? branch,
+    int totalQty = 0,
+  }) {
     final rawDiscount = (_selectedVoucherDiscount ?? 0.0).roundToDouble();
     final menuVoucherDiscount = _selectedVoucherIsFreeDelivery
         ? 0.0
@@ -69,10 +75,18 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
         ? rawDiscount.clamp(0.0, deliveryFee)
         : 0.0;
     final taxableSubtotal = (subtotal - menuVoucherDiscount).clamp(0.0, double.infinity);
-    final service = (taxableSubtotal * 0.05).roundToDouble();
-    final tax = ((taxableSubtotal + service) * 0.10).roundToDouble();
+    final serviceRate = (branch?.brandService ?? 0.0) / 100.0;
+    final taxRate = (branch?.brandTax ?? 10.0) / 100.0;
+    final service = (taxableSubtotal * serviceRate).roundToDouble();
+    final tax = ((taxableSubtotal + service) * taxRate).roundToDouble();
     final netDeliveryFee = (deliveryFee - deliveryVoucherDiscount).clamp(0.0, double.infinity);
-    final rawTotal = (taxableSubtotal + service + tax + netDeliveryFee).clamp(0.0, double.infinity);
+    final packingFee = branch != null
+        ? branch.resolvePackingFee(totalQty, _orderType)
+        : ((_orderType == 'take_away' || _orderType == 'delivery') && totalQty > 0
+            ? (totalQty <= 3 ? 3000.0 : (totalQty <= 6 ? 5000.0 : 7000.0))
+            : 0.0);
+    final rawTotal = (taxableSubtotal + service + tax + netDeliveryFee + packingFee)
+        .clamp(0.0, double.infinity);
     final finalTotal = rawTotal > 0 ? (rawTotal / 100.0).ceil() * 100.0 : 0.0;
     final rounding = (finalTotal - rawTotal).clamp(0.0, double.infinity);
     return (
@@ -82,6 +96,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
       service: service,
       tax: tax,
       netDeliveryFee: netDeliveryFee,
+      packingFee: packingFee,
       rounding: rounding,
       finalTotal: finalTotal,
     );
@@ -960,8 +975,19 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
             if (!_hasVerifiedPhone(currentUserAsync.asData?.value ?? currentUserAsync.value)) {
               return _buildPhoneRequiredState(lang);
             }
+            final allBranches = ref.watch(branchesProvider).valueOrNull;
+            final activeBranch = ref.watch(selectedBranchProvider) ??
+                (cart.branchId != null && allBranches != null
+                    ? allBranches.where((b) => b.id == cart.branchId).firstOrNull
+                    : null);
+            final totalQty = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
             final deliveryFee = _orderType == 'delivery' ? (_selectedDeliveryQuote?.amount ?? 0.0) : 0.0;
-            final pricing = _computeOrderPricing(cart.subtotal, deliveryFee);
+            final pricing = _computeOrderPricing(
+              cart.subtotal,
+              deliveryFee,
+              branch: activeBranch,
+              totalQty: totalQty,
+            );
             final currentCartTotal = pricing.finalTotal;
             final isQrisBelowMin = currentCartTotal < 15000;
 
@@ -1373,19 +1399,20 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                           ),
                       ];
                     }(),
-                    _buildSummaryRow(
-                      tr.get('service', lang),
-                      pricing.service,
-                      onInfoTap: () => _showFeeInfoDialog(
-                        title: lang == AppLanguage.indonesia
-                            ? 'Biaya Layanan'
-                            : 'Service Fee',
-                        message: lang == AppLanguage.indonesia
-                            ? 'Biaya layanan diterapkan untuk pengembangan teknologi demi memberikan pelayanan terbaik.'
-                            : 'A service fee is applied for technology development to deliver the best service.',
-                        isIndo: lang == AppLanguage.indonesia,
+                    if (pricing.service > 0)
+                      _buildSummaryRow(
+                        tr.get('service', lang),
+                        pricing.service,
+                        onInfoTap: () => _showFeeInfoDialog(
+                          title: lang == AppLanguage.indonesia
+                              ? 'Biaya Layanan'
+                              : 'Service Fee',
+                          message: lang == AppLanguage.indonesia
+                              ? 'Biaya layanan diterapkan untuk pengembangan teknologi demi memberikan pelayanan terbaik.'
+                              : 'A service fee is applied for technology development to deliver the best service.',
+                          isIndo: lang == AppLanguage.indonesia,
+                        ),
                       ),
-                    ),
                     _buildSummaryRow(
                       tr.get('tax', lang),
                       pricing.tax,
@@ -1397,6 +1424,23 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                         isIndo: lang == AppLanguage.indonesia,
                       ),
                     ),
+                    if (pricing.packingFee > 0)
+                      _buildSummaryRow(
+                        lang == AppLanguage.indonesia ? 'Biaya Kemasan' : 'Packaging Fee',
+                        pricing.packingFee,
+                        onInfoTap: () {
+                          final t1 = activeBranch?.packingFeeTier1 ?? 3000;
+                          final t2 = activeBranch?.packingFeeTier2 ?? 5000;
+                          final t3 = activeBranch?.packingFeeTier3 ?? 7000;
+                          _showFeeInfoDialog(
+                            title: lang == AppLanguage.indonesia ? 'Biaya Kemasan' : 'Packaging Fee',
+                            message: lang == AppLanguage.indonesia
+                                ? 'Biaya kemasan untuk pesanan Bawa Pulang & Pesan Antar:\n• 1–3 item: ${_formatRupiah(t1.toDouble())}\n• 4–6 item: ${_formatRupiah(t2.toDouble())}\n• > 6 item: ${_formatRupiah(t3.toDouble())}'
+                                : 'Packaging fee for Take Away & Delivery orders:\n• 1–3 items: ${_formatRupiah(t1.toDouble())}\n• 4–6 items: ${_formatRupiah(t2.toDouble())}\n• > 6 items: ${_formatRupiah(t3.toDouble())}',
+                            isIndo: lang == AppLanguage.indonesia,
+                          );
+                        },
+                      ),
                     if (_orderType == 'delivery' && (_tempDeliveryAddress != null || _selectedAddressId != null))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -2395,11 +2439,22 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
           total: item.price * item.quantity);
       }).toList();
 
+      final allBranches = ref.read(branchesProvider).valueOrNull;
+      final activeBranch = ref.read(selectedBranchProvider) ??
+          (allBranches != null
+              ? allBranches.where((b) => b.id == branchId).firstOrNull
+              : null);
+      final totalQty = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
       final subtotal = cart.subtotal;
       final deliveryFee = _orderType == 'delivery'
           ? (_selectedDeliveryQuote?.amount ?? 0.0).roundToDouble()
           : 0.0;
-      final pricing = _computeOrderPricing(subtotal, deliveryFee);
+      final pricing = _computeOrderPricing(
+        subtotal,
+        deliveryFee,
+        branch: activeBranch,
+        totalQty: totalQty,
+      );
       final service = pricing.service;
       final tax = pricing.tax;
       final discount = (_selectedVoucherDiscount ?? 0.0).roundToDouble();
@@ -2428,7 +2483,8 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
         notes: _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
         deliverAddress: deliveryAddress, deliverLat: deliveryLat, deliverLong: deliverLong,
         grabDurationMinutes: _orderType == 'delivery' ? _selectedDeliveryQuote?.estimatedTimeMinutes : null,
-        deliveryFee: deliveryFee);
+        deliveryFee: deliveryFee,
+        packingFee: pricing.packingFee);
 
       final response = await ref.read(orderControllerProvider.notifier).createOrder(request);
 

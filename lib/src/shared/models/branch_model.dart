@@ -37,6 +37,12 @@ class Branch {
   final double longitude;
   final double rating;
   final int totalReviews;
+  final double brandService;
+  final double brandTax;
+  final bool packingFeeEnabled;
+  final int packingFeeTier1;
+  final int packingFeeTier2;
+  final int packingFeeTier3;
 
   Branch({
     required this.id,
@@ -55,7 +61,24 @@ class Branch {
     required this.longitude,
     this.rating = 4.8,
     this.totalReviews = 0,
+    this.brandService = 0.0,
+    this.brandTax = 10.0,
+    this.packingFeeEnabled = true,
+    this.packingFeeTier1 = 3000,
+    this.packingFeeTier2 = 5000,
+    this.packingFeeTier3 = 7000,
   });
+
+  double resolvePackingFee(int totalQty, String orderType) {
+    if (totalQty <= 0 || !packingFeeEnabled) return 0.0;
+    final normalized = orderType.toLowerCase().replaceAll('_', ' ').trim();
+    if (normalized != 'take away' && normalized != 'pickup' && normalized != 'delivery') {
+      return 0.0;
+    }
+    if (totalQty <= 3) return packingFeeTier1.toDouble();
+    if (totalQty <= 6) return packingFeeTier2.toDouble();
+    return packingFeeTier3.toDouble();
+  }
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     final brand = json['brand'];
@@ -80,7 +103,28 @@ class Branch {
       latitude: _parseDouble(json['latitude']) ?? 0.0,
       longitude: _parseDouble(json['longitude']) ?? 0.0,
       rating: _parseDouble(json['rating']) ?? 4.8,
-      totalReviews: _parseInt(json['total_reviews']) ?? 0);
+      totalReviews: _parseInt(json['total_reviews']) ?? 0,
+      brandService: _parseDouble(json['brand_service']) ??
+          (brand is Map ? _parseDouble(brand['service']) : null) ??
+          0.0,
+      brandTax: _parseDouble(json['brand_tax']) ??
+          (brand is Map ? _parseDouble(brand['tax']) : null) ??
+          10.0,
+      packingFeeEnabled: () {
+        final raw = json['packing_fee_enabled'] ??
+            (brand is Map ? brand['packing_fee_enabled'] : null);
+        if (raw == null) return true;
+        return raw == true || raw == 1 || raw.toString() == '1' || raw.toString() == 'true';
+      }(),
+      packingFeeTier1: _parseInt(json['packing_fee_tier_1']) ??
+          (brand is Map ? _parseInt(brand['packing_fee_tier_1']) : null) ??
+          3000,
+      packingFeeTier2: _parseInt(json['packing_fee_tier_2']) ??
+          (brand is Map ? _parseInt(brand['packing_fee_tier_2']) : null) ??
+          5000,
+      packingFeeTier3: _parseInt(json['packing_fee_tier_3']) ??
+          (brand is Map ? _parseInt(brand['packing_fee_tier_3']) : null) ??
+          7000);
   }
 
   Map<String, dynamic> toJson() {

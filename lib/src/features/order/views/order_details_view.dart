@@ -2640,18 +2640,19 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 -order.discount,
                 isDiscount: true,
               ),
-            _paymentRow(
-              isIndo ? 'Layanan' : 'Service Fee',
-              order.service,
-              onInfoTap: () => _showFeeInfoDialog(
-                context,
-                title: isIndo ? 'Biaya Layanan' : 'Service Fee',
-                message: isIndo
-                    ? 'Biaya layanan diterapkan untuk pengembangan teknologi demi memberikan pelayanan terbaik.'
-                    : 'A service fee is applied for technology development to deliver the best service.',
-                isIndo: isIndo,
+            if (order.service > 0)
+              _paymentRow(
+                isIndo ? 'Layanan' : 'Service Fee',
+                order.service,
+                onInfoTap: () => _showFeeInfoDialog(
+                  context,
+                  title: isIndo ? 'Biaya Layanan' : 'Service Fee',
+                  message: isIndo
+                      ? 'Biaya layanan diterapkan untuk pengembangan teknologi demi memberikan pelayanan terbaik.'
+                      : 'A service fee is applied for technology development to deliver the best service.',
+                  isIndo: isIndo,
+                ),
               ),
-            ),
             _paymentRow(
               isIndo ? 'Pajak' : 'Tax',
               order.tax,
@@ -2664,6 +2665,19 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 isIndo: isIndo,
               ),
             ),
+            if (order.packingFee > 0)
+              _paymentRow(
+                isIndo ? 'Biaya Kemasan' : 'Packaging Fee',
+                order.packingFee,
+                onInfoTap: () => _showFeeInfoDialog(
+                  context,
+                  title: isIndo ? 'Biaya Kemasan' : 'Packaging Fee',
+                  message: isIndo
+                      ? 'Biaya kemasan untuk pesanan Bawa Pulang & Pesan Antar berdasarkan jumlah item.'
+                      : 'Packaging fee for Take Away & Delivery orders based on item quantity.',
+                  isIndo: isIndo,
+                ),
+              ),
             if (order.deliveryFee > 0)
               _paymentRow(tr.get('delivery_fee', lang), order.deliveryFee),
             if ((order.totalAmount -
@@ -2671,6 +2685,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                         order.discount +
                         order.service +
                         order.tax +
+                        order.packingFee +
                         order.deliveryFee)) >=
                 1)
               _paymentRow(
@@ -2680,6 +2695,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                             order.discount +
                             order.service +
                             order.tax +
+                            order.packingFee +
                             order.deliveryFee))
                     .roundToDouble(),
               ),
