@@ -691,16 +691,18 @@ class ProfileView extends ConsumerWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: progress,
-                  minHeight: 6,
-                  backgroundColor: theme.accentColor.withValues(alpha: 0.12),
-                  valueColor: AlwaysStoppedAnimation<Color>(theme.accentColor),
+              if (requiredAmount > 0 || user.isMaxLevel == true) ...[
+                const SizedBox(height: 8),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: progress,
+                    minHeight: 6,
+                    backgroundColor: theme.accentColor.withValues(alpha: 0.12),
+                    valueColor: AlwaysStoppedAnimation<Color>(theme.accentColor),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -768,43 +770,14 @@ class ProfileView extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Row(
-                          children: [
-                            Text(
-                              tr.get('profile_title', lang),
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                color: Colors.white,
-                                letterSpacing: 0.8,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            InkWell(
-                              onTap: () => context.push(AppRouter.memberQr),
-                              borderRadius: BorderRadius.circular(999),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.18),
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(
-                                    color: levelTheme.ringColor.withValues(alpha: 0.85),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Text(
-                                  '${levelTheme.badgeEmoji} ${levelTheme.levelLabel}',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          tr.get('profile_title', lang),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: 0.8,
+                          ),
                         ),
                         IconButton(
                           icon: const Icon(
