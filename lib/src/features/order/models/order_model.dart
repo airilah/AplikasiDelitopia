@@ -313,6 +313,7 @@ class Order {
     this.deliverLat,
     this.deliverLong,
     this.deliveryFee = 0,
+    this.packingFee = 0,
     required this.totalPrice,
     this.taxAmount = 0,
     this.serviceAmount = 0,

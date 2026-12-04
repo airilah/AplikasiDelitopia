@@ -2441,9 +2441,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
 
       final allBranches = ref.read(branchesProvider).valueOrNull;
       final activeBranch = ref.read(selectedBranchProvider) ??
-          (allBranches != null
-              ? allBranches.where((b) => b.id == branchId).firstOrNull
-              : null);
+          allBranches?.where((b) => b.id == branchId).firstOrNull;
       final totalQty = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
       final subtotal = cart.subtotal;
       final deliveryFee = _orderType == 'delivery'
