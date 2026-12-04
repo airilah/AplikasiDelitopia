@@ -2673,8 +2673,8 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   context,
                   title: isIndo ? 'Biaya Kemasan' : 'Packaging Fee',
                   message: isIndo
-                      ? 'Biaya kemasan diterapkan untuk penyediaan wadah serta perlengkapan pengemasan higienis pada layanan Bawa Pulang dan Pesan Antar.'
-                      : 'A packaging fee is applied to provide hygienic food containers and packaging supplies for Take Away and Delivery orders.',
+                      ? 'Biaya kemasan diterapkan untuk penyediaan wadah pada layanan Bawa Pulang dan Pesan Antar.'
+                      : 'A packaging fee is applied to provide hygienic food containers for Take Away and Delivery orders.',
                   isIndo: isIndo,
                 ),
               ),
