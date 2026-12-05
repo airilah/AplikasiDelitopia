@@ -267,7 +267,7 @@ class tr {
     'point_terms_redeem':
         'Poin dapat digunakan untuk menukar voucher yang tersedia.',
     'point_terms_expiry':
-        'Poin akan kedaluwarsa jika tidak ada aktivitas selama 12 bulan.',
+        'Setiap perolehan poin berlaku selama 3 bulan sejak tanggal didapatkan.',
     'redeem_points': 'Tukar Poin',
     'buy_voucher_title': 'Beli Voucher',
     'buy_voucher_confirm': 'Beli voucher "{name}" seharga {price} dengan pembayaran QRIS?',
@@ -303,7 +303,7 @@ class tr {
     'sort_newest': 'Terbaru',
     'sort_oldest': 'Terlama',
     'points_balance_label': 'Saldo: {balance} P',
-    'points_expiry_policy': 'Poin akan kedaluwarsa jika tidak ada aktivitas selama 12 bulan.',
+    'points_expiry_policy': 'Setiap perolehan poin berlaku selama 3 bulan sejak tanggal didapatkan.',
     'see_terms_and_conditions': 'Lihat S&K',
     'no_point_history': 'Belum ada riwayat transaksi poin',
     'tx_purchase_success': 'Pembelian Sukses',
@@ -1129,7 +1129,7 @@ class tr {
     'point_terms_redeem':
         'Points can be used to redeem available vouchers.',
     'point_terms_expiry':
-        'Points will expire if there is no activity for 12 months.',
+        'Each points earned is valid for 3 months from the date it was received.',
     'redeem_points': 'Redeem Points',
     'claim_voucher_confirm': 'You will claim voucher "{name}". Continue?',
     'redeem_points_confirm': 'Redeem {points} Points for voucher "{name}"?',
@@ -1162,7 +1162,7 @@ class tr {
     'sort_newest': 'Newest',
     'sort_oldest': 'Oldest',
     'points_balance_label': 'Balance: {balance} P',
-    'points_expiry_policy': 'Points will expire if there is no activity for 12 months.',
+    'points_expiry_policy': 'Each points earned is valid for 3 months from the date it was received.',
     'see_terms_and_conditions': 'See T&C',
     'no_point_history': 'No points transaction history yet',
     'tx_purchase_success': 'Purchase Success',
