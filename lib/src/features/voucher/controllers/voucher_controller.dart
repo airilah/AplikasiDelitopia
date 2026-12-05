@@ -149,6 +149,17 @@ final pointsHistoryProvider = FutureProvider<List<PointHistory>>((ref) async {
   return service.getPointsHistory();
 });
 
+// 9b. Point expiry policy & expiring soon metadata
+final pointPolicyMetaProvider = FutureProvider<Map<String, dynamic>>((ref) async {
+  final token = ref.watch(storageServiceProvider).getAuthToken();
+  if (token == null || token.isEmpty) {
+    return const {'label_id': '3 bulan', 'label_en': '3 months', 'expiring_soon': <Map<String, dynamic>>[]};
+  }
+
+  final service = ref.watch(voucherServiceProvider);
+  return service.getPointPolicyMeta();
+});
+
 // 10. All vouchers categorized
 final categorizedVouchersProvider = FutureProvider<Map<String, List<Voucher>>>((ref) async {
   final service = ref.watch(voucherServiceProvider);

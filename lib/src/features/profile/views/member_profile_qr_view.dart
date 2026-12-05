@@ -980,28 +980,113 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
               height: 1.35,
             ),
           ),
+          _buildExpCycleInfo(progress, lang),
           const SizedBox(height: 16),
           _buildLevelMilestones(progress, activeTargetName),
           const SizedBox(height: 14),
-          _buildLevelBenefitsBox(progress, lang),
+          _buildLevelBenefitsBox(progress, selectedLevel, lang),
         ],
       ),
     );
   }
 
-  Widget _buildLevelBenefitsBox(MemberLevelProgress progress, AppLanguage lang) {
+  Widget _buildExpCycleInfo(MemberLevelProgress progress, AppLanguage lang) {
+    if (!progress.levelExpEnabled) return const SizedBox.shrink();
+    final isEn = lang == AppLanguage.english;
+    final expDate = DateTime.tryParse(progress.levelCycleExpiresAt ?? '');
+    if (expDate == null) return const SizedBox.shrink();
+
+    const monthsId = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    ];
+    const monthsEn = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+    final localExp = expDate.toLocal();
+    final monthStr = isEn ? monthsEn[localExp.month - 1] : monthsId[localExp.month - 1];
+    final formattedDate = '${localExp.day.toString().padLeft(2, '0')} $monthStr ${localExp.year}';
+    final daysLeft = progress.levelCycleDaysRemaining ?? 0;
+    final cycleMonths = progress.levelExpMonths;
+    final resetFloorText = _formatCurrency(progress.levelResetBaseAmount);
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1.5),
+            child: Icon(
+              Icons.schedule_rounded,
+              size: 16,
+              color: Color(0xFF4B5563),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isEn
+                      ? 'EXP valid until $formattedDate ($daysLeft days left • $cycleMonths-month cycle)'
+                      : 'EXP berlaku s/d $formattedDate ($daysLeft hari lagi • Siklus $cycleMonths bulan)',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2937),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  isEn
+                      ? 'If you do not level up after $cycleMonths months, EXP resets to $resetFloorText (your current level stays).'
+                      : 'Jika melewati $cycleMonths bulan tanpa naik level, EXP akan direset ke $resetFloorText (level saat ini tetap bertahan).',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF6B7280),
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLevelBenefitsBox(
+    MemberLevelProgress progress,
+    UserLevel selectedLevel,
+    AppLanguage lang,
+  ) {
     final isEn = lang == AppLanguage.english;
     final hasNextLevel = progress.nextLevel != null;
-    final benefits = isEn
-        ? const [
-            'Get exciting vouchers at every level',
-            'Earn points on every transaction',
-            'Exclusive promos & special member offers',
-          ]
-        : const [
-            'Mendapatkan voucher menarik di setiap level',
-            'Kumpulkan poin di setiap transaksi',
-            'Promo & penawaran spesial khusus member',
+    final List<String> benefits = selectedLevel.benefits.isNotEmpty
+        ? selectedLevel.benefits
+        : <String>[
+            if (selectedLevel.name.toLowerCase() == 'bronze') ...[
+              isEn ? '20 bonus points on new member registration' : 'Bonus 20 Poin Pendaftaran Member Baru',
+              isEn ? 'Welcome Voucher Rp 20,000 off' : 'Welcome Voucher Potongan Rp 20.000',
+            ] else ...[
+              if (selectedLevel.levelUpBonusPoints > 0)
+                isEn
+                    ? '+${selectedLevel.levelUpBonusPoints} bonus points upon reaching ${selectedLevel.name}'
+                    : 'Bonus +${selectedLevel.levelUpBonusPoints} Poin Saat Naik Level ${selectedLevel.name}',
+            ],
+            isEn
+                ? 'Birthday: Free 1 Menu (Min. Rp 100k) + ${selectedLevel.birthdayDiscountPercentage.round()}% BDAY Discount (No Min. Spend, App Only)'
+                : 'Birthday: Gratis 1 Menu (Min. Rp 100k) + BDAY Diskon ${selectedLevel.birthdayDiscountPercentage.round()}% (Tanpa Min. Belanja, Aplikasi)',
           ];
 
     return Container(
@@ -1023,12 +1108,16 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
                 color: Color(0xFFDD2222),
               ),
               const SizedBox(width: 7),
-              Text(
-                isEn ? 'Level Up Benefits' : 'Keuntungan Naik Level',
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF111827),
+              Expanded(
+                child: Text(
+                  isEn
+                      ? '${selectedLevel.name} Level Benefits'
+                      : 'Benefit Level ${selectedLevel.name}',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF111827),
+                  ),
                 ),
               ),
             ],
@@ -1385,10 +1474,54 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
 
   List<UserLevel> _defaultLevels() {
     return [
-      UserLevel(id: 1, name: 'Bronze', minPurchase: 0),
-      UserLevel(id: 2, name: 'Silver', minPurchase: 1000000),
-      UserLevel(id: 3, name: 'Gold', minPurchase: 2000000),
-      UserLevel(id: 4, name: 'Platinum', minPurchase: 4000000),
+      UserLevel(
+        id: 1,
+        name: 'Bronze',
+        minPurchase: 0,
+        levelUpBonusPoints: 0,
+        birthdayDiscountPercentage: 5,
+        benefits: const [
+          'Bonus 20 Poin Pendaftaran Member Baru',
+          'Welcome Voucher Potongan Rp 20.000',
+          'Birthday: Gratis 1 Menu (Min. Rp 100k) + BDAY Diskon 5% (Tanpa Min.)',
+        ],
+      ),
+      UserLevel(
+        id: 2,
+        name: 'Silver',
+        minPurchase: 1000000,
+        levelUpBonusPoints: 10,
+        birthdayDiscountPercentage: 5,
+        benefits: const [
+          'Voucher Diskon Rp 15.000 (Min. Rp 100k)',
+          'Bonus +10 Poin Saat Naik Level',
+          'Birthday: Gratis 1 Menu (Min. Rp 100k) + BDAY Diskon 5% (Tanpa Min.)',
+        ],
+      ),
+      UserLevel(
+        id: 3,
+        name: 'Gold',
+        minPurchase: 2000000,
+        levelUpBonusPoints: 20,
+        birthdayDiscountPercentage: 10,
+        benefits: const [
+          'Voucher Diskon Rp 25.000 (Min. Rp 150k)',
+          'Bonus +20 Poin Saat Naik Level',
+          'Birthday: Gratis 1 Menu (Min. Rp 100k) + BDAY Diskon 10% (Tanpa Min.)',
+        ],
+      ),
+      UserLevel(
+        id: 4,
+        name: 'Platinum',
+        minPurchase: 4000000,
+        levelUpBonusPoints: 30,
+        birthdayDiscountPercentage: 10,
+        benefits: const [
+          'Voucher Diskon Rp 50.000 (Min. Rp 200k)',
+          'Bonus +30 Poin Saat Naik Level',
+          'Birthday: Gratis 1 Menu (Min. Rp 100k) + BDAY Diskon 10% (Tanpa Min.)',
+        ],
+      ),
     ];
   }
 

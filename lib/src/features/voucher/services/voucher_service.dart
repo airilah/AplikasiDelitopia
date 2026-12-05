@@ -552,6 +552,47 @@ class VoucherService {
     }
   }
 
+  /// Get point expiry policy and expiring soon entries from GET /api/getData/points
+  Future<Map<String, dynamic>> getPointPolicyMeta() async {
+    const fallback = {
+      'label_id': '3 bulan',
+      'label_en': '3 months',
+      'expiring_soon': <Map<String, dynamic>>[],
+    };
+
+    try {
+      final headers = await _getHeaders();
+      final response = await http.get(
+        Uri.parse('$baseUrl${ApiConstants.getUserPoints}'),
+        headers: headers,
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        if (decoded is Map<String, dynamic> && decoded['data'] is Map<String, dynamic>) {
+          final dataMap = decoded['data'] as Map<String, dynamic>;
+          final policy = dataMap['point_expiry_policy'] is Map
+              ? (dataMap['point_expiry_policy'] as Map).cast<String, dynamic>()
+              : const <String, dynamic>{};
+          final expiringRaw = dataMap['expiring_soon'];
+          final expiringSoon = expiringRaw is List
+              ? expiringRaw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList()
+              : <Map<String, dynamic>>[];
+
+          return {
+            'label_id': policy['label_id']?.toString() ?? '3 bulan',
+            'label_en': policy['label_en']?.toString() ?? '3 months',
+            'expiring_soon': expiringSoon,
+          };
+        }
+      }
+    } catch (e) {
+      debugPrint('⚠️ getPointPolicyMeta error: $e');
+    }
+
+    return fallback;
+  }
+
   /// Get points history
   Future<List<PointHistory>> getPointsHistory() async {
     try {

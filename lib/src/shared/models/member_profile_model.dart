@@ -15,6 +15,10 @@ class UserLevel {
   final String? color;
   final double minPurchase;
   final int minPoints;
+  final int levelUpBonusPoints;
+  final double birthdayDiscountPercentage;
+  final int birthdayVoucherValidityDays;
+  final List<String> benefits;
 
   UserLevel({
     this.id,
@@ -23,16 +27,34 @@ class UserLevel {
     this.color,
     this.minPurchase = 0,
     this.minPoints = 0,
+    this.levelUpBonusPoints = 0,
+    this.birthdayDiscountPercentage = 5,
+    this.birthdayVoucherValidityDays = 7,
+    this.benefits = const [],
   });
 
   factory UserLevel.fromJson(Map<String, dynamic> json) {
+    final rawBenefits = json['benefits'];
+    final benefitsList = rawBenefits is List
+        ? rawBenefits.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        : const <String>[];
+
     return UserLevel(
       id: json['id'] == null ? null : _parseInt(json['id']),
       name: json['name']?.toString() ?? 'Bronze',
       icon: json['icon']?.toString(),
       color: json['color']?.toString(),
       minPurchase: _parseDouble(json['min_purchase']),
-      minPoints: _parseInt(json['min_points']));
+      minPoints: _parseInt(json['min_points']),
+      levelUpBonusPoints: _parseInt(json['level_up_bonus_points']),
+      birthdayDiscountPercentage: json['birthday_discount_percentage'] != null
+          ? _parseDouble(json['birthday_discount_percentage'])
+          : 5,
+      birthdayVoucherValidityDays: json['birthday_voucher_validity_days'] != null
+          ? _parseInt(json['birthday_voucher_validity_days'])
+          : 7,
+      benefits: benefitsList,
+    );
   }
 
   Map<String, dynamic> toJson() {
@@ -43,6 +65,10 @@ class UserLevel {
       'color': color,
       'min_purchase': minPurchase,
       'min_points': minPoints,
+      'level_up_bonus_points': levelUpBonusPoints,
+      'birthday_discount_percentage': birthdayDiscountPercentage,
+      'birthday_voucher_validity_days': birthdayVoucherValidityDays,
+      'benefits': benefits,
     };
   }
 }
@@ -53,6 +79,14 @@ class MemberLevelProgress {
   final double totalSpent;
   final double percentage;
   final double remainingAmount;
+  final String? levelCycleStartedAt;
+  final String? levelCycleExpiresAt;
+  final int? levelCycleDaysRemaining;
+  final int levelExpMonths;
+  final bool levelExpEnabled;
+  final double levelResetBaseAmount;
+  final String pointExpiryLabelId;
+  final String pointExpiryLabelEn;
   final List<UserLevel> levels;
 
   MemberLevelProgress({
@@ -61,10 +95,22 @@ class MemberLevelProgress {
     required this.totalSpent,
     required this.percentage,
     required this.remainingAmount,
+    this.levelCycleStartedAt,
+    this.levelCycleExpiresAt,
+    this.levelCycleDaysRemaining,
+    this.levelExpMonths = 12,
+    this.levelExpEnabled = true,
+    this.levelResetBaseAmount = 0,
+    this.pointExpiryLabelId = '3 bulan',
+    this.pointExpiryLabelEn = '3 months',
     required this.levels,
   });
 
   factory MemberLevelProgress.fromJson(Map<String, dynamic> json) {
+    final pointPolicy = json['point_expiry_policy'] is Map
+        ? (json['point_expiry_policy'] as Map).cast<String, dynamic>()
+        : const <String, dynamic>{};
+
     return MemberLevelProgress(
       currentLevel: json['current_level'] is Map
           ? UserLevel.fromJson(json['current_level'] as Map<String, dynamic>)
@@ -75,6 +121,18 @@ class MemberLevelProgress {
       totalSpent: _parseDouble(json['total_spent']),
       percentage: _parseDouble(json['percentage']),
       remainingAmount: _parseDouble(json['remaining_amount']),
+      levelCycleStartedAt: json['level_cycle_started_at']?.toString(),
+      levelCycleExpiresAt: json['level_cycle_expires_at']?.toString(),
+      levelCycleDaysRemaining: json['level_cycle_days_remaining'] == null
+          ? null
+          : _parseInt(json['level_cycle_days_remaining']),
+      levelExpMonths: json['level_exp_months'] != null
+          ? _parseInt(json['level_exp_months'])
+          : 12,
+      levelExpEnabled: json['level_exp_enabled'] != false,
+      levelResetBaseAmount: _parseDouble(json['level_reset_base_amount']),
+      pointExpiryLabelId: pointPolicy['label_id']?.toString() ?? '3 bulan',
+      pointExpiryLabelEn: pointPolicy['label_en']?.toString() ?? '3 months',
       levels: (json['levels'] as List?)
               ?.whereType<Map>()
               .map((level) => UserLevel.fromJson(level.cast<String, dynamic>()))

@@ -1307,17 +1307,26 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     String subtitle = item.description ?? '';
 
     if (signedPoints < 0) {
-      title = tr.get('tx_redeem_voucher', lang);
-      iconData = Icons.confirmation_number_outlined;
-      bgColor = const Color(0xFFFFEBEE);
-      iconColor = const Color(0xFFC62828);
+      if (item.type.toLowerCase() == 'expired' ||
+          desc.contains('kedaluwarsa') ||
+          desc.contains('expired')) {
+        title = lang == AppLanguage.english ? 'Points Expired' : 'Poin Kedaluwarsa';
+        iconData = Icons.event_busy_outlined;
+        bgColor = const Color(0xFFF3F4F6);
+        iconColor = const Color(0xFF6B7280);
+      } else {
+        title = tr.get('tx_redeem_voucher', lang);
+        iconData = Icons.confirmation_number_outlined;
+        bgColor = const Color(0xFFFFEBEE);
+        iconColor = const Color(0xFFC62828);
 
-      if (desc.contains('redeemed voucher:')) {
-        final index =
-            item.description!.toLowerCase().indexOf('redeemed voucher:');
-        subtitle = item.description!
-            .substring(index + 'redeemed voucher:'.length)
-            .trim();
+        if (desc.contains('redeemed voucher:')) {
+          final index =
+              item.description!.toLowerCase().indexOf('redeemed voucher:');
+          subtitle = item.description!
+              .substring(index + 'redeemed voucher:'.length)
+              .trim();
+        }
       }
     } else {
       if (desc.contains('order') || desc.contains('pembelian')) {
@@ -1397,6 +1406,8 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     final lang = ref.watch(appLanguageProvider);
     final pointsHistoryAsync = ref.watch(pointsHistoryProvider);
     final userPointsAsync = ref.watch(userPointsProvider);
+    final pointMetaAsync = ref.watch(pointPolicyMetaProvider);
+    final pointMeta = pointMetaAsync.value ?? const <String, dynamic>{};
     final points = userPointsAsync.value ?? 0;
 
     return RefreshIndicator(
@@ -1405,6 +1416,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
       onRefresh: () async {
         ref.invalidate(pointsHistoryProvider);
         ref.invalidate(userPointsProvider);
+        ref.invalidate(pointPolicyMetaProvider);
       },
       child: pointsHistoryAsync.when(
         data: (history) {
@@ -1831,6 +1843,17 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                   ],
                 ),
               ),
+              if (pointMeta['expiring_soon'] is List &&
+                  (pointMeta['expiring_soon'] as List).isNotEmpty) ...[
+                const SizedBox(height: 10),
+                _buildExpiringSoonBanner(
+                  (pointMeta['expiring_soon'] as List)
+                      .whereType<Map>()
+                      .map((e) => e.cast<String, dynamic>())
+                      .toList(),
+                  lang,
+                ),
+              ],
 
               // Filters and Sorting dropdowns
               Padding(
@@ -1918,7 +1941,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
               ...groupedWidgets,
 
               // Bottom Policy Card
-              _buildBottomPolicyCard(lang),
+              _buildBottomPolicyCard(lang, pointMeta),
             ],
           );
         },
@@ -1931,7 +1954,69 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     );
   }
 
-  Widget _buildBottomPolicyCard(AppLanguage lang) {
+  Widget _buildExpiringSoonBanner(
+    List<Map<String, dynamic>> expiringSoon,
+    AppLanguage lang,
+  ) {
+    final first = expiringSoon.first;
+    final pts = (first['remaining_points'] as num?)?.toInt() ??
+        (first['point'] as num?)?.toInt() ??
+        0;
+    if (pts <= 0) return const SizedBox.shrink();
+    final rawExp = first['expired_at']?.toString() ?? '';
+    final parsed = DateTime.tryParse(rawExp)?.toLocal();
+    final expLabel = parsed != null
+        ? '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}'
+        : '-';
+    final isEn = lang == AppLanguage.english;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFDE68A)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber_rounded,
+              color: Color(0xFFD97706), size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              isEn
+                  ? '$pts points will expire on $expLabel. Redeem before expiry!'
+                  : '$pts poin akan kedaluwarsa pada $expLabel. Tukarkan sebelum hangus!',
+              style: const TextStyle(
+                color: Color(0xFF92400E),
+                fontSize: 11.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _resolveExpiryPolicyText(
+    AppLanguage lang,
+    Map<String, dynamic>? pointMeta,
+  ) {
+    final isEn = lang == AppLanguage.english;
+    final durLabel = isEn
+        ? (pointMeta?['label_en']?.toString() ?? '3 months')
+        : (pointMeta?['label_id']?.toString() ?? '3 bulan');
+    return isEn
+        ? 'Each points earned is valid for $durLabel from the date it was received.'
+        : 'Setiap perolehan poin berlaku selama $durLabel sejak tanggal didapatkan.';
+  }
+
+  Widget _buildBottomPolicyCard(
+    AppLanguage lang, [
+    Map<String, dynamic>? pointMeta,
+  ]) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 20, 16, 16),
       padding: const EdgeInsets.all(16),
@@ -1952,7 +2037,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              tr.get('points_expiry_policy', lang),
+              _resolveExpiryPolicyText(lang, pointMeta),
               style: const TextStyle(
                 color: Colors.black54,
                 fontSize: 12,
@@ -1993,6 +2078,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
 
   void _showPointTermsDialog() {
     final lang = ref.read(appLanguageProvider);
+    final pointMeta = ref.read(pointPolicyMetaProvider).value;
 
     showDialog(
       context: context,
@@ -2016,7 +2102,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
             const SizedBox(height: 8),
             Text('- ${tr.get('point_terms_redeem', lang)}'),
             const SizedBox(height: 8),
-            Text('- ${tr.get('point_terms_expiry', lang)}'),
+            Text('- ${_resolveExpiryPolicyText(lang, pointMeta)}'),
           ],
         ),
         actions: [
