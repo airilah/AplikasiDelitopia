@@ -110,6 +110,14 @@ class ProfileView extends ConsumerWidget {
     final topPadding = MediaQuery.of(context).padding.top;
     final headerHeight = topPadding + 112;
     final lang = ref.watch(appLanguageProvider);
+    final memberProfileAsync = ref.watch(pos.memberProfileProvider);
+    final liveProfile = memberProfileAsync.valueOrNull;
+    final liveLevelProgress =
+        liveProfile?.levelProgress ?? liveProfile?.user.levelProgress;
+    final effectiveLevelName =
+        liveLevelProgress?.currentLevel.name ??
+        liveProfile?.user.userLevel.name ??
+        user.levelName;
     final hasPhone =
         user.phoneNumber != null && user.phoneNumber!.trim().isNotEmpty;
     final dismissedCards = ref.watch(dismissedProfileCardsProvider);
@@ -126,8 +134,12 @@ class ProfileView extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(currentUserProvider);
         ref.invalidate(userPointsBalanceProvider);
+        ref.invalidate(pos.memberProfileProvider);
         try {
-          await ref.read(currentUserProvider.future);
+          await Future.wait([
+            ref.read(currentUserProvider.future),
+            ref.read(pos.memberProfileProvider.future),
+          ]);
         } catch (_) {}
       },
       child: SingleChildScrollView(
@@ -142,6 +154,7 @@ class ProfileView extends ConsumerWidget {
               lang: lang,
               headerHeight: headerHeight,
               hasPhone: hasPhone,
+              levelName: effectiveLevelName,
             ),
 
             if (showCompleteProfileCard)
@@ -227,7 +240,14 @@ class ProfileView extends ConsumerWidget {
             if (!hasAnyActionCard)
               const SizedBox(height: 10),
 
-            _buildLevelProgressStrip(context, user: user, lang: lang),
+            _buildLevelProgressStrip(
+              context,
+              ref,
+              user: user,
+              lang: lang,
+              liveLevelProgress: liveLevelProgress,
+              levelName: effectiveLevelName,
+            ),
             const SizedBox(height: 10),
 
             // Compact Side-by-Side Quick Action Bar (Points & Member QR)
@@ -611,24 +631,45 @@ class ProfileView extends ConsumerWidget {
   }
 
   Widget _buildLevelProgressStrip(
-    BuildContext context, {
+    BuildContext context,
+    WidgetRef ref, {
     required dynamic user,
     required AppLanguage lang,
+    dynamic liveLevelProgress,
+    String? levelName,
   }) {
-    final theme = _resolveLevelTheme(user.levelName);
+    final effectiveLevel = levelName ?? user.levelName;
+    final theme = _resolveLevelTheme(effectiveLevel);
     final isIndo = lang == AppLanguage.indonesia;
-    final double requiredAmount = (user.purchaseRequired as num).toDouble();
+    final bool isMaxLevel = liveLevelProgress != null
+        ? liveLevelProgress.nextLevel == null
+        : user.isMaxLevel == true;
+    final double requiredAmount = liveLevelProgress != null
+        ? (liveLevelProgress.nextLevel?.minPurchase as num?)?.toDouble() ?? 0.0
+        : (user.purchaseRequired as num).toDouble();
+    final double remainingAmount = liveLevelProgress != null
+        ? (liveLevelProgress.remainingAmount as num).toDouble()
+        : (user.purchaseRemaining as num).toDouble();
     final double currentAmount = (user.purchaseCurrent as num).toDouble();
-    final double remainingAmount = (user.purchaseRemaining as num).toDouble();
-    final double progress = user.isMaxLevel == true
+    final double progress = isMaxLevel
         ? 1.0
-        : (requiredAmount > 0 ? (currentAmount / requiredAmount).clamp(0.0, 1.0) : 0.0);
-    final nextLevel = (user.nextLevelName as String?)?.trim();
+        : liveLevelProgress != null
+            ? ((liveLevelProgress.percentage as num).toDouble() / 100.0).clamp(0.0, 1.0)
+            : (requiredAmount > 0 ? (currentAmount / requiredAmount).clamp(0.0, 1.0) : 0.0);
+    final nextLevel = liveLevelProgress != null
+        ? (liveLevelProgress.nextLevel?.name as String?)?.trim()
+        : (user.nextLevelName as String?)?.trim();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: AnimatedCard(
-        onTap: () => context.push(AppRouter.memberQr),
+        onTap: () async {
+          await context.push(AppRouter.memberQr);
+          if (context.mounted) {
+            ref.invalidate(currentUserProvider);
+            ref.invalidate(pos.memberProfileProvider);
+          }
+        },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
@@ -668,7 +709,7 @@ class ProfileView extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      user.isMaxLevel == true
+                      isMaxLevel
                           ? (isIndo ? 'Level tertinggi tercapai' : 'Highest tier reached')
                           : (nextLevel != null && nextLevel.isNotEmpty
                               ? (isIndo
@@ -691,7 +732,7 @@ class ProfileView extends ConsumerWidget {
                   ),
                 ],
               ),
-              if (requiredAmount > 0 || user.isMaxLevel == true) ...[
+              if (requiredAmount > 0 || isMaxLevel) ...[
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(999),
@@ -716,10 +757,11 @@ class ProfileView extends ConsumerWidget {
     required AppLanguage lang,
     required double headerHeight,
     required bool hasPhone,
+    String? levelName,
   }) {
     const avatarSize = 92.0;
     final avatarTop = headerHeight - 46;
-    final levelTheme = _resolveLevelTheme(user.levelName);
+    final levelTheme = _resolveLevelTheme(levelName ?? user.levelName);
 
     return SizedBox(
       height: headerHeight + 52,
