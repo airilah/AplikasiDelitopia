@@ -1295,6 +1295,54 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     );
   }
 
+  bool _isExpiredPointItem(PointHistory item) {
+    if (item.signedPoints >= 0) return false;
+    final desc = item.description?.toLowerCase() ?? '';
+    return item.type.toLowerCase() == 'expired' ||
+        desc.contains('kedaluwarsa') ||
+        desc.contains('expired');
+  }
+
+  String _formatExpiredSubtitle(PointHistory item, AppLanguage lang) {
+    final raw = (item.description ?? '').trim();
+    if (raw.isEmpty) {
+      return lang == AppLanguage.english
+          ? '${item.signedPoints.abs()} pts expired'
+          : '${item.signedPoints.abs()} poin kedaluwarsa';
+    }
+
+    // Normalisasi deskripsi lama: "Poin kedaluwarsa (13 poin dari 04 Sep 2026)" -> "13 poin dari 04 Sep 2026"
+    final strippedMatch = RegExp(
+      r'^(?:poin\s+kedaluwarsa|points?\s+expired)\s*\((.+)\)\s*$',
+      caseSensitive: false,
+    ).firstMatch(raw);
+    final cleaned = (strippedMatch != null ? strippedMatch.group(1)! : raw).trim();
+
+    if (lang == AppLanguage.english) {
+      final enMatch = RegExp(
+        r'^(\d+)\s+poin\s+dari\s+(.+)$',
+        caseSensitive: false,
+      ).firstMatch(cleaned);
+      if (enMatch != null) {
+        return '${enMatch.group(1)} pts from ${enMatch.group(2)}';
+      }
+    }
+
+    return cleaned;
+  }
+
+  int _comparePointHistoryNewestFirst(PointHistory a, PointHistory b) {
+    final dateA = a.createdAt != null
+        ? DateTime.tryParse(a.createdAt!) ?? DateTime(1970)
+        : DateTime(1970);
+    final dateB = b.createdAt != null
+        ? DateTime.tryParse(b.createdAt!) ?? DateTime(1970)
+        : DateTime(1970);
+    final dateCmp = dateB.compareTo(dateA);
+    if (dateCmp != 0) return dateCmp;
+    return b.id.compareTo(a.id);
+  }
+
   Map<String, dynamic> _getItemDisplayDetails(
       PointHistory item, AppLanguage lang) {
     final desc = item.description?.toLowerCase() ?? '';
@@ -1307,10 +1355,9 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     String subtitle = item.description ?? '';
 
     if (signedPoints < 0) {
-      if (item.type.toLowerCase() == 'expired' ||
-          desc.contains('kedaluwarsa') ||
-          desc.contains('expired')) {
+      if (_isExpiredPointItem(item)) {
         title = lang == AppLanguage.english ? 'Points Expired' : 'Poin Kedaluwarsa';
+        subtitle = _formatExpiredSubtitle(item, lang);
         iconData = Icons.event_busy_outlined;
         bgColor = const Color(0xFFF3F4F6);
         iconColor = const Color(0xFF6B7280);
@@ -1420,38 +1467,34 @@ class _VouchersViewState extends ConsumerState<VouchersView>
       },
       child: pointsHistoryAsync.when(
         data: (history) {
-          final totalEarned = _calculateTotalEarned(history);
-          final totalUsed = _calculateTotalUsed(history);
-          final balancesMap = _getPointHistoryBalances(history, points);
+          final orderedHistory = List<PointHistory>.from(history)
+            ..sort(_comparePointHistoryNewestFirst);
+          final totalEarned = _calculateTotalEarned(orderedHistory);
+          final totalUsed = _calculateTotalUsed(orderedHistory);
+          final balancesMap = _getPointHistoryBalances(orderedHistory, points);
 
-          // Apply filters and sorting
-          List<PointHistory> filteredHistory = history;
+          // Apply filters and deterministic sorting
+          List<PointHistory> filteredHistory = orderedHistory;
           if (_selectedTypeFilter == 'earned' ||
               _selectedTypeFilter == 'Poin Didapat') {
             filteredHistory =
                 filteredHistory.where((item) => item.signedPoints > 0).toList();
           } else if (_selectedTypeFilter == 'used' ||
               _selectedTypeFilter == 'Poin Digunakan') {
-            filteredHistory =
-                filteredHistory.where((item) => item.signedPoints < 0).toList();
+            filteredHistory = filteredHistory
+                .where((item) =>
+                    item.signedPoints < 0 && !_isExpiredPointItem(item))
+                .toList();
+          } else if (_selectedTypeFilter == 'expired' ||
+              _selectedTypeFilter == 'Poin Kedaluwarsa') {
+            filteredHistory = filteredHistory.where(_isExpiredPointItem).toList();
           }
 
-          // Sort copy
           filteredHistory = List.from(filteredHistory);
-          filteredHistory.sort((a, b) {
-            final dateA = a.createdAt != null
-                ? DateTime.tryParse(a.createdAt!) ?? DateTime(1970)
-                : DateTime(1970);
-            final dateB = b.createdAt != null
-                ? DateTime.tryParse(b.createdAt!) ?? DateTime(1970)
-                : DateTime(1970);
-            if (_selectedSortOrder == 'newest' ||
-                _selectedSortOrder == 'Terbaru') {
-              return dateB.compareTo(dateA);
-            } else {
-              return dateA.compareTo(dateB);
-            }
-          });
+          if (_selectedSortOrder == 'oldest' ||
+              _selectedSortOrder == 'Terlama') {
+            filteredHistory = filteredHistory.reversed.toList();
+          }
 
           // Group by Date for rendering
           final List<Widget> groupedWidgets = [];
@@ -1616,6 +1659,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
             {'key': 'all', 'label': tr.get('filter_all_transactions', lang)},
             {'key': 'earned', 'label': tr.get('filter_points_earned', lang)},
             {'key': 'used', 'label': tr.get('filter_points_used', lang)},
+            {'key': 'expired', 'label': tr.get('filter_points_expired', lang)},
           ];
 
           final sortOrderItems = [
@@ -1629,7 +1673,10 @@ class _VouchersViewState extends ConsumerState<VouchersView>
               : (_selectedTypeFilter == 'Poin Digunakan' ||
                       _selectedTypeFilter == 'used')
                   ? 'used'
-                  : 'all';
+                  : (_selectedTypeFilter == 'Poin Kedaluwarsa' ||
+                          _selectedTypeFilter == 'expired')
+                      ? 'expired'
+                      : 'all';
 
           final currentSortKey = (_selectedSortOrder == 'Terlama' ||
                   _selectedSortOrder == 'oldest')
@@ -1784,7 +1831,7 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                tr.get('filter_points_used', lang),
+                                tr.get('points_out_label', lang),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.grey.shade600,
@@ -1843,17 +1890,8 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                   ],
                 ),
               ),
-              if (pointMeta['expiring_soon'] is List &&
-                  (pointMeta['expiring_soon'] as List).isNotEmpty) ...[
-                const SizedBox(height: 10),
-                _buildExpiringSoonBanner(
-                  (pointMeta['expiring_soon'] as List)
-                      .whereType<Map>()
-                      .map((e) => e.cast<String, dynamic>())
-                      .toList(),
-                  lang,
-                ),
-              ],
+              const SizedBox(height: 10),
+              _buildPolicyAndExpiryBanner(lang, pointMeta),
 
               // Filters and Sorting dropdowns
               Padding(
@@ -1939,9 +1977,6 @@ class _VouchersViewState extends ConsumerState<VouchersView>
 
               // Grouped transaction items
               ...groupedWidgets,
-
-              // Bottom Policy Card
-              _buildBottomPolicyCard(lang, pointMeta),
             ],
           );
         },
@@ -1954,94 +1989,101 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     );
   }
 
-  Widget _buildExpiringSoonBanner(
-    List<Map<String, dynamic>> expiringSoon,
+  Widget _buildPolicyAndExpiryBanner(
     AppLanguage lang,
+    Map<String, dynamic> pointMeta,
   ) {
-    final first = expiringSoon.first;
-    final pts = (first['remaining_points'] as num?)?.toInt() ??
-        (first['point'] as num?)?.toInt() ??
-        0;
-    if (pts <= 0) return const SizedBox.shrink();
-    final rawExp = first['expired_at']?.toString() ?? '';
-    final parsed = DateTime.tryParse(rawExp)?.toLocal();
-    final expLabel = parsed != null
-        ? '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}'
-        : '-';
+    final expiringRaw = pointMeta['expiring_soon'];
+    final expiringList = expiringRaw is List
+        ? expiringRaw.whereType<Map>().map((e) => e.cast<String, dynamic>()).toList()
+        : const <Map<String, dynamic>>[];
+
+    Map<String, dynamic>? activeExpiring;
+    int expiringPts = 0;
+    for (final entry in expiringList) {
+      final pts = (entry['remaining_points'] as num?)?.toInt() ??
+          (entry['point'] as num?)?.toInt() ??
+          (entry['amount'] as num?)?.toInt() ??
+          0;
+      if (pts > 0) {
+        activeExpiring = entry;
+        expiringPts = pts;
+        break;
+      }
+    }
+
     final isEn = lang == AppLanguage.english;
+    String? expLabel;
+    if (activeExpiring != null && expiringPts > 0) {
+      final rawExp = activeExpiring['expired_at']?.toString() ??
+          activeExpiring['expiry_date']?.toString() ??
+          '';
+      final parsed = DateTime.tryParse(rawExp)?.toLocal();
+      expLabel = parsed != null
+          ? '${parsed.day.toString().padLeft(2, '0')}/${parsed.month.toString().padLeft(2, '0')}/${parsed.year}'
+          : '-';
+    }
+
+    final hasExpiringSoon = expiringPts > 0 && expLabel != null;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFDE68A)),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: Color(0xFFD97706), size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              isEn
-                  ? '$pts points will expire on $expLabel. Redeem before expiry!'
-                  : '$pts poin akan kedaluwarsa pada $expLabel. Tukarkan sebelum hangus!',
-              style: const TextStyle(
-                color: Color(0xFF92400E),
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _resolveExpiryPolicyText(
-    AppLanguage lang,
-    Map<String, dynamic>? pointMeta,
-  ) {
-    final isEn = lang == AppLanguage.english;
-    final durLabel = isEn
-        ? (pointMeta?['label_en']?.toString() ?? '3 months')
-        : (pointMeta?['label_id']?.toString() ?? '3 bulan');
-    return isEn
-        ? 'Each points earned is valid for $durLabel from the date it was received.'
-        : 'Setiap perolehan poin berlaku selama $durLabel sejak tanggal didapatkan.';
-  }
-
-  Widget _buildBottomPolicyCard(
-    AppLanguage lang, [
-    Map<String, dynamic>? pointMeta,
-  ]) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 20, 16, 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
+        color: hasExpiringSoon ? const Color(0xFFFFFBEB) : Colors.white,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey[200]!),
+        border: Border.all(
+          color: hasExpiringSoon
+              ? const Color(0xFFFDE68A)
+              : Colors.grey[200]!,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.01),
+            color: Colors.black.withValues(alpha: 0.015),
             blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(width: 8),
+          if (hasExpiringSoon) ...[
+            const Icon(
+              Icons.warning_amber_rounded,
+              color: Color(0xFFD97706),
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+          ],
           Expanded(
-            child: Text(
-              _resolveExpiryPolicyText(lang, pointMeta),
-              style: const TextStyle(
-                color: Colors.black54,
-                fontSize: 12,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (hasExpiringSoon) ...[
+                  Text(
+                    isEn
+                        ? '$expiringPts pts expire on $expLabel'
+                        : '$expiringPts poin hangus pada $expLabel',
+                    style: const TextStyle(
+                      color: Color(0xFF92400E),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                ],
+                Text(
+                  _resolveExpiryPolicyText(lang, pointMeta),
+                  style: TextStyle(
+                    color: hasExpiringSoon
+                        ? const Color(0xFF78350F)
+                        : Colors.black54,
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 8),
@@ -2074,6 +2116,19 @@ class _VouchersViewState extends ConsumerState<VouchersView>
         ],
       ),
     );
+  }
+
+  String _resolveExpiryPolicyText(
+    AppLanguage lang,
+    Map<String, dynamic>? pointMeta,
+  ) {
+    final isEn = lang == AppLanguage.english;
+    final durLabel = isEn
+        ? (pointMeta?['label_en']?.toString() ?? '3 months')
+        : (pointMeta?['label_id']?.toString() ?? '3 bulan');
+    return isEn
+        ? 'Each points earned is valid for $durLabel from the date it was received.'
+        : 'Setiap perolehan poin berlaku selama $durLabel sejak tanggal didapatkan.';
   }
 
   void _showPointTermsDialog() {
