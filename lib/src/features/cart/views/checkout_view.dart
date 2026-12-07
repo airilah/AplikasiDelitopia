@@ -980,7 +980,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
                 (cart.branchId != null && allBranches != null
                     ? allBranches.where((b) => b.id == cart.branchId).firstOrNull
                     : null);
-            final totalQty = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
+            final totalQty = cart.items.fold<int>(0, (int sum, CartItem item) => sum + item.quantity);
             final deliveryFee = _orderType == 'delivery' ? (_selectedDeliveryQuote?.amount ?? 0.0) : 0.0;
             final pricing = _computeOrderPricing(
               cart.subtotal,
@@ -2295,7 +2295,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
     );
   }
 
-  Future<void> _placeOrder(dynamic cart) async {
+  Future<void> _placeOrder(Cart cart) async {
     if (_isPlacingOrder) return;
 
     final currentMaintenance = ref.read(appMaintenanceProvider);
@@ -2437,7 +2437,7 @@ class _CheckoutViewState extends ConsumerState<CheckoutView> {
       final allBranches = ref.read(branchesProvider).valueOrNull;
       final activeBranch = ref.read(selectedBranchProvider) ??
           allBranches?.where((b) => b.id == branchId).firstOrNull;
-      final totalQty = cart.items.fold<int>(0, (sum, item) => sum + item.quantity);
+      final totalQty = cart.items.fold<int>(0, (int sum, CartItem item) => sum + item.quantity);
       final subtotal = cart.subtotal;
       final deliveryFee = _orderType == 'delivery'
           ? (_selectedDeliveryQuote?.amount ?? 0.0).roundToDouble()
