@@ -1890,7 +1890,6 @@ class _VouchersViewState extends ConsumerState<VouchersView>
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
               _buildPolicyAndExpiryBanner(lang, pointMeta),
 
               // Filters and Sorting dropdowns
@@ -2025,92 +2024,37 @@ class _VouchersViewState extends ConsumerState<VouchersView>
     }
 
     final hasExpiringSoon = expiringPts > 0 && expLabel != null;
+    if (!hasExpiringSoon) {
+      return const SizedBox.shrink();
+    }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      margin: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: hasExpiringSoon ? const Color(0xFFFFFBEB) : Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: hasExpiringSoon
-              ? const Color(0xFFFDE68A)
-              : Colors.grey[200]!,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.015),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: const Color(0xFFFFFBEB),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFDE68A)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          if (hasExpiringSoon) ...[
-            const Icon(
-              Icons.warning_amber_rounded,
-              color: Color(0xFFD97706),
-              size: 18,
-            ),
-            const SizedBox(width: 8),
-          ],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (hasExpiringSoon) ...[
-                  Text(
-                    isEn
-                        ? '$expiringPts pts expire on $expLabel'
-                        : '$expiringPts poin hangus pada $expLabel',
-                    style: const TextStyle(
-                      color: Color(0xFF92400E),
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                ],
-                Text(
-                  _resolveExpiryPolicyText(lang, pointMeta),
-                  style: TextStyle(
-                    color: hasExpiringSoon
-                        ? const Color(0xFF78350F)
-                        : Colors.black54,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
-            ),
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: Color(0xFFD97706),
+            size: 18,
           ),
           const SizedBox(width: 8),
-          TextButton(
-            onPressed: _showPointTermsDialog,
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  tr.get('see_terms_and_conditions', lang),
-                  style: TextStyle(
-                    color: Colors.red[700],
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  color: Colors.red[700],
-                  size: 14,
-                ),
-              ],
+          Expanded(
+            child: Text(
+              isEn
+                  ? '$expiringPts pts expire on $expLabel'
+                  : '$expiringPts poin hangus pada $expLabel',
+              style: const TextStyle(
+                color: Color(0xFF92400E),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -2131,41 +2075,125 @@ class _VouchersViewState extends ConsumerState<VouchersView>
         : 'Setiap perolehan poin berlaku selama $durLabel sejak tanggal didapatkan.';
   }
 
+  Widget _buildPointTermItem(int index, String text) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 20,
+          height: 20,
+          margin: const EdgeInsets.only(top: 1),
+          decoration: const BoxDecoration(
+            color: Color(0xFFFEE2E2),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            '$index',
+            style: const TextStyle(
+              color: Color(0xFFDD2222),
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: Color(0xFF374151),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   void _showPointTermsDialog() {
     final lang = ref.read(appLanguageProvider);
     final pointMeta = ref.read(pointPolicyMetaProvider).value;
+    final terms = [
+      tr.get('point_terms_earned', lang),
+      tr.get('point_terms_subtotal', lang),
+      tr.get('point_terms_rate', lang),
+      tr.get('point_terms_redeem', lang),
+      _resolveExpiryPolicyText(lang, pointMeta),
+    ];
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
         ),
-        title: Text(
-          tr.get('point_terms_title', lang),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        content: Column(
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+        title: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('- ${tr.get('point_terms_earned', lang)}'),
-            const SizedBox(height: 8),
-            Text('- ${tr.get('point_terms_subtotal', lang)}'),
-            const SizedBox(height: 8),
-            Text('- ${tr.get('point_terms_rate', lang)}'),
-            const SizedBox(height: 8),
-            Text('- ${tr.get('point_terms_redeem', lang)}'),
-            const SizedBox(height: 8),
-            Text('- ${_resolveExpiryPolicyText(lang, pointMeta)}'),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFEF2F2),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.stars_rounded,
+                color: Color(0xFFDD2222),
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              tr.get('point_terms_title', lang),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF111827),
+              ),
+            ),
           ],
         ),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (int i = 0; i < terms.length; i++) ...[
+                _buildPointTermItem(i + 1, terms[i]),
+                if (i < terms.length - 1) const SizedBox(height: 10),
+              ],
+            ],
+          ),
+        ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              tr.get('understand', lang),
-              style: const TextStyle(color: Color(0xFFDD2222)),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDD2222),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                tr.get('understand', lang),
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],
