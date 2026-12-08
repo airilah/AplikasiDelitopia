@@ -115,8 +115,8 @@ class _TimelineProgressDot extends StatelessWidget {
   }
 }
 
-/// Pulses the active step's centre as the travelling progress cue leaves it
-/// toward the next step.
+/// Fills the white centre when the travelling progress cue reaches the next
+/// upcoming step.
 class _ActiveTimelineIndicator extends StatelessWidget {
   const _ActiveTimelineIndicator({
     required this.animation,
@@ -132,7 +132,7 @@ class _ActiveTimelineIndicator extends StatelessWidget {
       animation: animation,
       builder: (context, _) {
         final fill = animateFill
-            ? (1.0 - (animation.value / 0.22).clamp(0.0, 1.0)).toDouble()
+            ? ((animation.value - 0.82) / 0.14).clamp(0.0, 1.0).toDouble()
             : 0.0;
 
         return Stack(
@@ -1445,10 +1445,9 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 // animate the neutral connector from the active step toward
                 // the next upcoming step.
                 final isFinalActive = isNow && isLast;
-                final hasOutgoingProgress = isNow && !isLast;
                 final isNextAfterActive =
                     index > 0 && (steps[index - 1]['active'] as bool);
-                final dotColor = (isDone || isNow)
+                final dotColor = (isDone || isNow || isNextAfterActive)
                     ? const Color(0xFFDD2222)
                     : Colors.grey[300]!;
 
@@ -1479,12 +1478,12 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                               color: dotColor,
                               shape: BoxShape.circle,
                             ),
-                            child: isNow
+                            child: isNextAfterActive
                                 ? _ActiveTimelineIndicator(
                                     animation: timelineProgressAnimation,
-                                    animateFill: hasOutgoingProgress,
+                                    animateFill: true,
                                   )
-                                : (isDone
+                                : ((isDone || isNow)
                                     ? const Icon(
                                         Icons.check,
                                         color: Colors.white,
