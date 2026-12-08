@@ -2416,12 +2416,14 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 44,
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(ctx),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFFDD2222),
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    minimumSize: const Size.fromHeight(46),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -2430,11 +2432,14 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   child: Text(
                     isIndo ? 'Baik, Saya Akan Menunggu' : 'Okay, I Will Wait',
                     style: const TextStyle(
-                        fontSize: 13),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.25,
+                    ),
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 3),
               InkWell(
                 onTap: () {
                   Navigator.pop(ctx);
