@@ -635,30 +635,11 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 10, bottom: 88, left: 20, right: 20),
+                  padding: const EdgeInsets.only(top: 16, bottom: 88, left: 20, right: 20),
                   child: SizedBox(
                     width: double.infinity,
                     child: Column(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.25),
-                            ),
-                          ),
-                          child: Text(
-                            '${levelTheme.badgeEmoji} Member ${levelTheme.levelLabel}',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
                         Text(
                           _isQrVisible
                               ? tr.get('show_qr_to_cashier', lang)
@@ -1013,14 +994,17 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
 
     final double currentSpent = _progressValue;
     final double targetMin = selectedLevel.minPurchase;
+    final double baseMin = selectedLevel.minPurchase > progress.currentLevel.minPurchase
+        ? progress.currentLevel.minPurchase
+        : 0.0;
+    final double range = math.max(1.0, targetMin - baseMin);
     final bool isReached = targetMin <= currentSpent;
 
     final double displayPercent = _isAnimating
         ? _progressPercent
         : (isReached
             ? 100.0
-            : ((currentSpent / (targetMin > 0 ? targetMin : 1.0)) * 100)
-                .clamp(0.0, 100.0));
+            : (((currentSpent - baseMin) / range) * 100).clamp(0.0, 100.0));
 
     final double displayRemaining = _isAnimating
         ? _remainingAmountDisplay
@@ -1183,9 +1167,7 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
     final localExp = expDate.toLocal();
     final monthStr = isEn ? monthsEn[localExp.month - 1] : monthsId[localExp.month - 1];
     final formattedDate = '${localExp.day.toString().padLeft(2, '0')} $monthStr ${localExp.year}';
-    final daysLeft = progress.levelCycleDaysRemaining ?? 0;
     final cycleMonths = progress.levelExpMonths;
-    final resetFloorText = _formatCurrency(progress.levelResetBaseAmount);
 
     return Container(
       width: double.infinity,
@@ -1196,44 +1178,28 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 1.5),
-            child: Icon(
-              Icons.schedule_rounded,
-              size: 16,
-              color: Color(0xFF4B5563),
+          Text(
+            isEn
+                ? 'Spending Progress valid until $formattedDate'
+                : 'Progres Belanja berlaku s/d $formattedDate',
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1F2937),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  isEn
-                      ? 'EXP valid until $formattedDate ($daysLeft days left • $cycleMonths-month cycle)'
-                      : 'EXP berlaku s/d $formattedDate ($daysLeft hari lagi • Siklus $cycleMonths bulan)',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF1F2937),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  isEn
-                      ? 'If you do not level up after $cycleMonths months, EXP resets to $resetFloorText (your current level stays).'
-                      : 'Jika melewati $cycleMonths bulan tanpa naik level, EXP akan direset ke $resetFloorText (level saat ini tetap bertahan).',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: Color(0xFF6B7280),
-                    height: 1.35,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 3),
+          Text(
+            isEn
+                ? 'If you do not level up within $cycleMonths months, progress resets to the starting amount of your current level.'
+                : 'Jika lewat $cycleMonths bulan belum naik level, progres akan kembali ke batas awal level saat ini.',
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF6B7280),
+              height: 1.35,
             ),
           ),
         ],
