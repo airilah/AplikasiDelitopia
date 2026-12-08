@@ -771,6 +771,18 @@ class _CartViewState extends ConsumerState<CartView> {
 
   Widget _buildOrderSummary(
       BuildContext context, WidgetRef ref, Cart cart, AppLanguage lang) {
+    final allBranches = ref.watch(branchesProvider).valueOrNull;
+    final activeBranch = ref.watch(selectedBranchProvider) ??
+        (cart.branchId != null && allBranches != null
+            ? allBranches.where((b) => b.id == cart.branchId).firstOrNull
+            : null);
+    final serviceRate = (activeBranch?.brandService ?? 0.0) / 100.0;
+    final taxRate = (activeBranch?.brandTax ?? 10.0) / 100.0;
+    final serviceAmount = (cart.subtotal * serviceRate).roundToDouble();
+    final taxAmount = ((cart.subtotal + serviceAmount) * taxRate).roundToDouble();
+    final rawTotal = cart.subtotal + serviceAmount + taxAmount;
+    final totalAmount = rawTotal > 0 ? (rawTotal / 100.0).ceil() * 100.0 : 0.0;
+
     return Container(
       margin: const EdgeInsets.only(left: 12, right: 12, bottom: 12, top: 4),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
@@ -789,10 +801,11 @@ class _CartViewState extends ConsumerState<CartView> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildSummaryRow(tr.get('subtotal', lang), cart.subtotal),
-          _buildSummaryRow(tr.get('tax', lang), cart.tax),
-          _buildSummaryRow(tr.get('service', lang), cart.service),
+          if (serviceAmount > 0)
+            _buildSummaryRow(tr.get('service', lang), serviceAmount),
+          _buildSummaryRow(tr.get('tax', lang), taxAmount),
           const Divider(height: 10, thickness: 1),
-          _buildSummaryRow(tr.get('total', lang), cart.total, isTotal: true),
+          _buildSummaryRow(tr.get('total', lang), totalAmount, isTotal: true),
           const SizedBox(height: 8),
           Builder(builder: (context) {
             final maintenance = ref.watch(appMaintenanceProvider);

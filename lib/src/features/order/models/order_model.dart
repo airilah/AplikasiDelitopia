@@ -350,8 +350,8 @@ class Order {
       final grandTotal = _parseDouble(json['grand_total']) ??
           _parseDouble(json['total_price']) ??
           0.0;
-      final taxVal = _parseDouble(json['tax']) ?? (grandTotal * 0.10);
-      final serviceVal = _parseDouble(json['service']) ?? (grandTotal * 0.05);
+      final taxVal = _parseDouble(json['tax']) ?? 0.0;
+      final serviceVal = _parseDouble(json['service']) ?? 0.0;
       final rawStatus = json['status']?.toString() ?? 'pending_payment';
 
       return Order(
@@ -711,8 +711,8 @@ class Order {
     return (totalPrice - deliveryFee).clamp(0.0, double.infinity);
   }
 
-  double get tax     => taxAmount     > 0 ? taxAmount     : subtotal * 0.10;
-  double get service => serviceAmount > 0 ? serviceAmount : (subtotal + tax) * 0.05;
+  double get tax     => taxAmount;
+  double get service => serviceAmount;
 
   double get totalPromoSavings => items.fold(
       0.0,

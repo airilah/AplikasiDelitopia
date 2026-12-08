@@ -4313,6 +4313,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 order.discount +
                 order.service +
                 order.tax +
+                order.packingFee +
                 order.deliveryFee))
         .round();
     final stampColor = order.isPaymentPaid
@@ -4559,11 +4560,16 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                                     : 'Voucher Discount',
                                 '-Rp ${Helpers.formatNumber(order.discount)}',
                                 isDiscount: true),
-                          _receiptTotalRow(
-                              isIndo ? 'Biaya Layanan' : 'Service Fee',
-                              'Rp ${Helpers.formatNumber(order.service)}'),
+                          if (order.service > 0)
+                            _receiptTotalRow(
+                                isIndo ? 'Biaya Layanan' : 'Service Fee',
+                                'Rp ${Helpers.formatNumber(order.service)}'),
                           _receiptTotalRow(isIndo ? 'Pajak' : 'Tax',
                               'Rp ${Helpers.formatNumber(order.tax)}'),
+                          if (order.packingFee > 0)
+                            _receiptTotalRow(
+                                isIndo ? 'Biaya Kemasan' : 'Packaging Fee',
+                                'Rp ${Helpers.formatNumber(order.packingFee)}'),
                           if (order.deliveryFee > 0)
                             _receiptTotalRow(
                                 isIndo ? 'Ongkos Kirim' : 'Delivery Fee',

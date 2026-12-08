@@ -97,8 +97,7 @@ class Cart {
 
   double get originalSubtotal => subtotal + totalPromoSavings;
 
-  double get service =>
-      (subtotal * 0.05).roundToDouble(); // 5% service (matches POS order)
+  double get service => 0.0;
 
   double get tax =>
       ((subtotal + service) * 0.10).roundToDouble(); // 10% PB1 tax after service
