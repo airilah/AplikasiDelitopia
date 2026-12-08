@@ -82,6 +82,7 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
 
   final List<Particle> _particles = [];
   bool _isAnimating = false;
+  bool _isQrVisible = false;
 
   @override
   void initState() {
@@ -384,10 +385,55 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
     });
   }
 
+  ({
+    List<Color> gradientColors,
+    Color accentColor,
+    String badgeEmoji,
+    String levelLabel,
+  }) _resolveLevelTheme(String? rawLevel) {
+    final lower = (rawLevel ?? 'bronze').trim().toLowerCase();
+    if (lower.contains('platinum')) {
+      return (
+        gradientColors: const [Color(0xFF5B21B6), Color(0xFF1E1B4B)],
+        accentColor: const Color(0xFF6D28D9),
+        badgeEmoji: '💎',
+        levelLabel: 'Platinum',
+      );
+    }
+    if (lower.contains('gold')) {
+      return (
+        gradientColors: const [Color(0xFFD97706), Color(0xFF92400E)],
+        accentColor: const Color(0xFFB45309),
+        badgeEmoji: '🥇',
+        levelLabel: 'Gold',
+      );
+    }
+    if (lower.contains('silver')) {
+      return (
+        gradientColors: const [Color(0xFF64748B), Color(0xFF334155)],
+        accentColor: const Color(0xFF475569),
+        badgeEmoji: '🥈',
+        levelLabel: 'Silver',
+      );
+    }
+    return (
+      gradientColors: const [Color(0xFF9C5221), Color(0xFF6B3410)],
+      accentColor: const Color(0xFF9C5221),
+      badgeEmoji: '🥉',
+      levelLabel: 'Bronze',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(memberProfileProvider);
     final lang = ref.watch(appLanguageProvider);
+    final loadedProfile = profileAsync.valueOrNull;
+    final activeLevelName = loadedProfile?.levelProgress?.currentLevel.name ??
+        loadedProfile?.user.levelProgress?.currentLevel.name ??
+        loadedProfile?.user.userLevel.name ??
+        _levelNameDisplay;
+    final levelTheme = _resolveLevelTheme(activeLevelName);
 
     return BackButtonWrapper(
       backRoute: '/navigation?index=4',
@@ -400,7 +446,7 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
           ),
           title: Text(tr.get('my_member_profile', lang)),
           centerTitle: true,
-          backgroundColor: const Color(0xFFDD2222),
+          backgroundColor: levelTheme.gradientColors.first,
           foregroundColor: Colors.white,
           elevation: 0,
         ),
@@ -545,51 +591,111 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
   ) {
     final width = MediaQuery.of(context).size.width;
     final qrSize = math.min(width - 118, 252).clamp(180.0, 252.0).toDouble();
+    final activeLevelName = profile.levelProgress?.currentLevel.name ??
+        profile.user.levelProgress?.currentLevel.name ??
+        profile.user.userLevel.name;
+    final levelTheme = _resolveLevelTheme(activeLevelName);
 
     return SingleChildScrollView(
       child: Column(
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.only(top: 16, bottom: 94),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFDD2222), Color(0xFFC51414)],
+                colors: levelTheme.gradientColors,
               ),
             ),
-            child: Column(
+            child: Stack(
               children: [
-                Text(
-                  tr.get('show_qr_to_cashier', lang),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
+                Positioned(
+                  top: -54,
+                  right: -28,
+                  child: Container(
+                    width: 156,
+                    height: 156,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  tr.get('scan_for_rewards', lang),
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 12,
+                Positioned(
+                  bottom: -24,
+                  left: -40,
+                  child: Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.06),
+                    ),
                   ),
-                  textAlign: TextAlign.center,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 88, left: 20, right: 20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.25),
+                            ),
+                          ),
+                          child: Text(
+                            '${levelTheme.badgeEmoji} Member ${levelTheme.levelLabel}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _isQrVisible
+                              ? tr.get('show_qr_to_cashier', lang)
+                              : (lang == AppLanguage.indonesia
+                                  ? 'Kartu Member & Keuntungan Anda'
+                                  : 'Your Member Card & Benefits'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          tr.get('scan_for_rewards', lang),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 12,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
           Transform.translate(
-            offset: const Offset(0, -74),
+            offset: const Offset(0, -68),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 children: [
-                  _buildQrCard(context, profile, qrSize, lang),
-                  const SizedBox(height: 18),
+                  _buildQrCard(context, profile, qrSize, lang, levelTheme),
+                  const SizedBox(height: 16),
                   _buildInfoCard(context, profile, lang),
                   const SizedBox(height: 14),
                   _buildStatsRow(context, profile),
@@ -610,40 +716,58 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
     MemberProfile profile,
     double qrSize,
     AppLanguage lang,
+    ({
+      List<Color> gradientColors,
+      Color accentColor,
+      String badgeEmoji,
+      String levelLabel,
+    }) levelTheme,
   ) {
+    final isIndo = lang == AppLanguage.indonesia;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(16, 26, 16, 26),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: _cardDecoration(),
       child: Column(
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFFF3F4F6)),
-            ),
-            child: QrImageView(
-              data: profile.user.memberCode,
-              version: QrVersions.auto,
-              size: qrSize,
-              eyeStyle: const QrEyeStyle(
-                eyeShape: QrEyeShape.square,
-                color: Color(0xFF111827),
-              ),
-              dataModuleStyle: const QrDataModuleStyle(
-                dataModuleShape: QrDataModuleShape.square,
-                color: Color(0xFF111827),
-              ),
-            ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeInOut,
+            child: _isQrVisible
+                ? Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF9FAFB),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0xFFF3F4F6)),
+                        ),
+                        child: QrImageView(
+                          data: profile.user.memberCode,
+                          version: QrVersions.auto,
+                          size: qrSize,
+                          eyeStyle: const QrEyeStyle(
+                            eyeShape: QrEyeShape.square,
+                            color: Color(0xFF111827),
+                          ),
+                          dataModuleStyle: const QrDataModuleStyle(
+                            dataModuleShape: QrDataModuleShape.square,
+                            color: Color(0xFF111827),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  )
+                : const SizedBox.shrink(),
           ),
-          const SizedBox(height: 18),
           Text(
-            lang == AppLanguage.indonesia ? 'Kode Member' : 'Member Code',
+            isIndo ? 'Kode Member' : 'Member Code',
             style: TextStyle(
               color: Colors.grey.shade600,
-              fontSize: 13,
+              fontSize: 12.5,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -674,12 +798,64 @@ class _MemberProfileQrViewState extends ConsumerState<MemberProfileQrView> with 
                   padding: EdgeInsets.all(4),
                   child: Icon(
                     Icons.copy_rounded,
-                    size: 24,
+                    size: 22,
                     color: Color(0xFF6B7280),
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: _isQrVisible
+                ? OutlinedButton.icon(
+                    onPressed: () => setState(() => _isQrVisible = false),
+                    icon: const Icon(Icons.visibility_off_outlined, size: 18),
+                    label: Text(
+                      isIndo ? 'Sembunyikan QR' : 'Hide QR Code',
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: levelTheme.accentColor,
+                      side: BorderSide(
+                        color: levelTheme.accentColor.withValues(alpha: 0.35),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  )
+                : DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: levelTheme.gradientColors),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ElevatedButton.icon(
+                      onPressed: () => setState(() => _isQrVisible = true),
+                      icon: const Icon(Icons.qr_code_2_rounded, size: 20),
+                      label: Text(
+                        isIndo ? 'Tampilkan QR Member' : 'Show Member QR',
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
