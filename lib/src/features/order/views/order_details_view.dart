@@ -66,7 +66,8 @@ class OrderDetailsView extends ConsumerStatefulWidget {
 
 /// Drawn from the content layer instead of the timeline indicator: timeline_tile
 /// clips its indicator's overflow, while this layer may visibly cross the line.
-/// A short red line travels across the neutral connector into the active step.
+/// A short red line travels across the neutral connector from the active step
+/// toward the next upcoming step.
 class _TimelineProgressDot extends StatelessWidget {
   const _TimelineProgressDot({required this.animation});
 
@@ -114,7 +115,8 @@ class _TimelineProgressDot extends StatelessWidget {
   }
 }
 
-/// Fills the white centre only when the travelling dot reaches this step.
+/// Pulses the active step's centre as the travelling progress cue leaves it
+/// toward the next step.
 class _ActiveTimelineIndicator extends StatelessWidget {
   const _ActiveTimelineIndicator({
     required this.animation,
@@ -130,7 +132,7 @@ class _ActiveTimelineIndicator extends StatelessWidget {
       animation: animation,
       builder: (context, _) {
         final fill = animateFill
-            ? ((animation.value - 0.82) / 0.14).clamp(0.0, 1.0).toDouble()
+            ? (1.0 - (animation.value / 0.22).clamp(0.0, 1.0)).toDouble()
             : 0.0;
 
         return Stack(
@@ -1439,17 +1441,13 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                 final isDone = step['done'] as bool;
                 final isNow = step['active'] as bool;
                 final isLast = index == steps.length - 1;
-                // Animate the already-completed connector into the current
-                // status, so it feels like the progress line is filling it.
+                // Keep all connectors up to the active step solid red, and
+                // animate the neutral connector from the active step toward
+                // the next upcoming step.
                 final isFinalActive = isNow && isLast;
-                final showProgressArrival = isNow &&
-                    !isLast &&
-                    index > 0 &&
-                    (steps[index - 1]['done'] as bool);
-                final isConnectorToActive =
-                    isDone && !isLast && (steps[index + 1]['active'] as bool);
-                final isConnectorToFinalStatus =
-                    isConnectorToActive && index + 1 == steps.length - 1;
+                final hasOutgoingProgress = isNow && !isLast;
+                final isNextAfterActive =
+                    index > 0 && (steps[index - 1]['active'] as bool);
                 final dotColor = (isDone || isNow)
                     ? const Color(0xFFDD2222)
                     : Colors.grey[300]!;
@@ -1458,17 +1456,13 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   isFirst: index == 0,
                   isLast: isLast,
                   beforeLineStyle: LineStyle(
-                    color: (isDone || isFinalActive)
+                    color: (isDone || isNow)
                         ? const Color(0xFFDD2222)
                         : Colors.grey[300]!,
                     thickness: 2,
                   ),
-                  // Do not leave a static half-red connector before the
-                  // active step. The moving dot is the only red progress cue.
                   afterLineStyle: LineStyle(
-                    color: isDone &&
-                            (!isConnectorToActive ||
-                                isConnectorToFinalStatus)
+                    color: isDone
                         ? const Color(0xFFDD2222)
                         : Colors.grey[300]!,
                     thickness: 2,
@@ -1488,7 +1482,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                             child: isNow
                                 ? _ActiveTimelineIndicator(
                                     animation: timelineProgressAnimation,
-                                    animateFill: showProgressArrival,
+                                    animateFill: hasOutgoingProgress,
                                   )
                                 : (isDone
                                     ? const Icon(
@@ -1552,7 +1546,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                           ],
                         ),
                       ),
-                      if (showProgressArrival)
+                      if (isNextAfterActive)
                         Positioned.fill(
                           child: IgnorePointer(
                             child: _TimelineProgressDot(
@@ -2433,7 +2427,6 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                     isIndo ? 'Baik, Saya Akan Menunggu' : 'Okay, I Will Wait',
                     style: const TextStyle(
                       fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
                       height: 1.25,
                     ),
                   ),
