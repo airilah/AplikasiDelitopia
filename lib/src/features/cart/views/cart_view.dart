@@ -784,7 +784,12 @@ class _CartViewState extends ConsumerState<CartView> {
     final totalAmount = rawTotal > 0 ? (rawTotal / 100.0).ceil() * 100.0 : 0.0;
 
     return Container(
-      margin: const EdgeInsets.only(left: 12, right: 12, bottom: 12, top: 4),
+      margin: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        bottom: 12 + MediaQuery.paddingOf(context).bottom,
+        top: 4,
+      ),
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
       decoration: BoxDecoration(
         color: Colors.white,

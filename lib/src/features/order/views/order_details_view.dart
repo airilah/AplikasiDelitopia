@@ -2329,8 +2329,9 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
       ),
       backgroundColor: Colors.white,
       builder: (ctx) {
+        final bottomSafe = MediaQuery.paddingOf(ctx).bottom;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 24 + bottomSafe),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -3902,7 +3903,9 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
               left: 20,
               right: 20,
               top: 20,
-              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+              bottom: MediaQuery.viewInsetsOf(ctx).bottom +
+                  MediaQuery.paddingOf(ctx).bottom +
+                  24,
             ),
             decoration: const BoxDecoration(
               color: Colors.white,

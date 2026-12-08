@@ -581,7 +581,12 @@ class _VouchersViewState extends ConsumerState<VouchersView>
         constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.88,
         ),
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          16,
+          24,
+          20 + MediaQuery.paddingOf(context).bottom,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -2048,8 +2053,8 @@ class _VouchersViewState extends ConsumerState<VouchersView>
           Expanded(
             child: Text(
               isEn
-                  ? '$expiringPts pts expire on $expLabel'
-                  : '$expiringPts poin hangus pada $expLabel',
+                  ? '$expiringPts pts expire on $expLabel, Redeem Now!'
+                  : '$expiringPts poin hangus pada $expLabel, Segera Tukarkan!',
               style: const TextStyle(
                 color: Color(0xFF92400E),
                 fontSize: 12,
@@ -2289,7 +2294,12 @@ class _VouchersViewState extends ConsumerState<VouchersView>
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            16,
+            24,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -2494,7 +2504,12 @@ class _VouchersViewState extends ConsumerState<VouchersView>
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.85,
           ),
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+          padding: EdgeInsets.fromLTRB(
+            24,
+            16,
+            24,
+            20 + MediaQuery.paddingOf(context).bottom,
+          ),
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -3460,6 +3475,7 @@ class _VoucherQrRedemptionSheetState
           ),
         ),
         SafeArea(
+          top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: Row(

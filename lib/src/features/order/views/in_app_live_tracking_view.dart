@@ -266,7 +266,7 @@ class _InAppLiveTrackingViewState extends ConsumerState<InAppLiveTrackingView> {
             Positioned(
               left: 14,
               right: 14,
-              bottom: 14,
+              bottom: 14 + MediaQuery.paddingOf(context).bottom,
               child: Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

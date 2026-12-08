@@ -260,7 +260,12 @@ class _QRScannerViewState extends ConsumerState<QRScannerView>
       isDismissible: false,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+        padding: EdgeInsets.fromLTRB(
+          24,
+          20,
+          24,
+          32 + MediaQuery.paddingOf(ctx).bottom,
+        ),
         decoration: const BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),

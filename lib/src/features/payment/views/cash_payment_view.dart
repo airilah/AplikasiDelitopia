@@ -121,7 +121,12 @@ class _CashPaymentViewState extends ConsumerState<CashPaymentView> {
           centerTitle: true,
         ),
         body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            14,
+            16,
+            14 + MediaQuery.paddingOf(context).bottom,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [

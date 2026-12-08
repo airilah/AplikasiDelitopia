@@ -152,10 +152,11 @@ class _GooglePhoneLinkSheetState extends ConsumerState<GooglePhoneLinkSheet> {
   Widget build(BuildContext context) {
     final lang = ref.watch(appLanguageProvider);
     final isIndo = lang == AppLanguage.indonesia;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 16, 24, 24 + bottomInset),
+      padding: EdgeInsets.fromLTRB(24, 16, 24, 24 + bottomInset + bottomSafe),
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),

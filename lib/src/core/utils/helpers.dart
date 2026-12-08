@@ -322,7 +322,8 @@ class Helpers {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      builder: (context) => child);
+      builder: (context) => SafeArea(top: false, child: child),
+    );
   }
 
   // Launch URL
