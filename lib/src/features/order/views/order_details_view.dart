@@ -3313,9 +3313,11 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
     String selectedReason = reasonsList.first;
     bool isCustom = false;
     final customReasonController = TextEditingController();
+    bool isCancelling = false;
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
           shape:
@@ -3436,7 +3438,7 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(ctx),
+              onPressed: isCancelling ? null : () => Navigator.pop(ctx),
               style: TextButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -3453,36 +3455,52 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
               ),
             ),
             ElevatedButton(
-              onPressed: () async {
-                final reason = isCustom
-                    ? customReasonController.text.trim()
-                    : selectedReason;
-                if (isCustom && reason.isEmpty) {
-                  Helpers.showSnackbar(
-                      context, tr.get('cancel_reason_prompt', lang),
-                      backgroundColor: Colors.orange);
-                  return;
-                }
+              onPressed: isCancelling
+                  ? null
+                  : () async {
+                      final reason = isCustom
+                          ? customReasonController.text.trim()
+                          : selectedReason;
+                      if (isCustom && reason.isEmpty) {
+                        Helpers.showSnackbar(
+                            context, tr.get('cancel_reason_prompt', lang),
+                            backgroundColor: Colors.orange);
+                        return;
+                      }
 
-                Navigator.pop(ctx);
-                try {
-                  final userId = await ref.read(currentUserIdProvider.future);
-                  await ref
-                      .read(orderControllerProvider.notifier)
-                      .cancelOrder(order.id, userId!, reason);
+                      setState(() => isCancelling = true);
+                      try {
+                        final userId =
+                            await ref.read(currentUserIdProvider.future);
+                        await ref
+                            .read(orderControllerProvider.notifier)
+                            .cancelOrder(order.id, userId!, reason);
 
-                  if (!context.mounted) return;
-                  Helpers.showSnackbar(
-                      context, tr.get('order_cancelled_success_msg', lang),
-                      backgroundColor: Colors.green);
-                  ref.invalidate(orderDetailsProvider(widget.orderId));
-                } catch (e) {
-                  if (!context.mounted) return;
-                  Helpers.showSnackbar(
-                      context, '${tr.get('failed_cancel_order_msg', lang)}: $e',
-                      backgroundColor: Colors.red);
-                }
-              },
+                        // Await fresh order detail so UI reflects "Dibatalkan" immediately
+                        // the moment the dialog closes without any stale status flash.
+                        ref.invalidate(orderDetailsProvider(widget.orderId));
+                        try {
+                          await ref
+                              .read(orderDetailsProvider(widget.orderId).future);
+                        } catch (_) {}
+
+                        if (ctx.mounted) {
+                          Navigator.pop(ctx);
+                        }
+                        if (!context.mounted) return;
+                        Helpers.showSnackbar(context,
+                            tr.get('order_cancelled_success_msg', lang),
+                            backgroundColor: Colors.green);
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          setState(() => isCancelling = false);
+                        }
+                        if (!context.mounted) return;
+                        Helpers.showSnackbar(context,
+                            '${tr.get('failed_cancel_order_msg', lang)}: $e',
+                            backgroundColor: Colors.red);
+                      }
+                    },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFDD2222),
                 elevation: 0,
@@ -3494,14 +3512,23 @@ class _OrderDetailsViewState extends ConsumerState<OrderDetailsView>
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text(
-                isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
-                ),
-              ),
+              child: isCancelling
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : Text(
+                      isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
             ),
           ],
         ),

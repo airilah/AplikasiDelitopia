@@ -1644,8 +1644,11 @@ class _OrderHistoryViewState extends ConsumerState<OrderHistoryView>
             'Other',
           ];
 
+    bool isCancelling = false;
+
     showDialog(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => StatefulBuilder(
               builder: (context, setState) => AlertDialog(
                 shape: RoundedRectangleBorder(
@@ -1779,26 +1782,35 @@ class _OrderHistoryViewState extends ConsumerState<OrderHistoryView>
                 ),
                 actions: [
                   TextButton(
-                    onPressed: () => Navigator.pop(ctx),
+                    onPressed: isCancelling ? null : () => Navigator.pop(ctx),
                     child: Text(tr.get('no', lang),
                         style: const TextStyle(
                             color: Colors.grey, fontWeight: FontWeight.normal)),
                   ),
                   ElevatedButton(
-                    onPressed: () {
-                      final reason = isCustom
-                          ? customReasonController.text.trim()
-                          : selectedReason;
-                      if (isCustom && reason.isEmpty) {
-                        Helpers.showSnackbar(
-                            context, tr.get('cancel_reason_prompt', lang),
-                            backgroundColor: Colors.orange);
-                        return;
-                      }
+                    onPressed: isCancelling
+                        ? null
+                        : () async {
+                            final reason = isCustom
+                                ? customReasonController.text.trim()
+                                : selectedReason;
+                            if (isCustom && reason.isEmpty) {
+                              Helpers.showSnackbar(
+                                  context, tr.get('cancel_reason_prompt', lang),
+                                  backgroundColor: Colors.orange);
+                              return;
+                            }
 
-                      Navigator.pop(ctx);
-                      _cancelOrder(orderId, reason);
-                    },
+                            setState(() => isCancelling = true);
+                            final ok = await _cancelOrder(orderId, reason);
+                            if (ctx.mounted) {
+                              if (ok) {
+                                Navigator.pop(ctx);
+                              } else {
+                                setState(() => isCancelling = false);
+                              }
+                            }
+                          },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFFDD2222),
                       foregroundColor: Colors.white,
@@ -1808,16 +1820,27 @@ class _OrderHistoryViewState extends ConsumerState<OrderHistoryView>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 10),
                     ),
-                    child: Text(isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
-                        style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.normal)),
+                    child: isCancelling
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor:
+                                  AlwaysStoppedAnimation<Color>(Colors.white),
+                            ),
+                          )
+                        : Text(isIndo ? 'Ya, Batalkan' : 'Yes, Cancel',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.normal)),
                   ),
                 ],
               ),
             ));
   }
 
-  void _cancelOrder(String orderId, String reason) async {
+  Future<bool> _cancelOrder(String orderId, String reason) async {
     final lang = ref.read(appLanguageProvider);
     try {
       final userId = await ref.read(currentUserIdProvider.future);
@@ -1825,27 +1848,36 @@ class _OrderHistoryViewState extends ConsumerState<OrderHistoryView>
         if (mounted) {
           Helpers.showSnackbar(context, tr.get('user_not_found', lang));
         }
-        return;
+        return false;
       }
 
       await ref
           .read(orderControllerProvider.notifier)
           .cancelOrder(int.parse(orderId), userId, reason);
 
-      if (mounted) {
-        Helpers.showSnackbar(context, tr.get('order_cancelled_success', lang),
-            backgroundColor: Colors.green);
-
-        // Refresh the lists
+      // Refresh lists immediately before closing dialog so UI updates with zero delay
+      try {
+        await Future.wait([
+          ref.refresh(activeOrdersProvider(userId).future),
+          ref.refresh(completedOrdersProvider(userId).future),
+        ]);
+      } catch (_) {
         ref.invalidate(activeOrdersProvider(userId));
         ref.invalidate(completedOrdersProvider(userId));
       }
+
+      if (mounted) {
+        Helpers.showSnackbar(context, tr.get('order_cancelled_success', lang),
+            backgroundColor: Colors.green);
+      }
+      return true;
     } catch (e) {
       if (mounted) {
         Helpers.showSnackbar(
             context, '${tr.get('failed_cancel_order', lang)}: $e',
             backgroundColor: Colors.red);
       }
+      return false;
     }
   }
 

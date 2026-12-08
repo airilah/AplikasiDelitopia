@@ -58,10 +58,11 @@ class OrderController extends StateNotifier<AsyncValue<CreateOrderResponse?>> {
     try {
       await _orderService.cancelOrder(orderId, reason);
       
-      // Refresh order history
+      // Refresh order history & detail
       _ref.invalidate(orderHistoryProvider(userId));
       _ref.invalidate(activeOrdersProvider(userId));
       _ref.invalidate(completedOrdersProvider(userId));
+      _ref.invalidate(orderDetailsProvider(orderId.toString()));
       _refreshPoints();
     } catch (e) {
       rethrow;
@@ -72,10 +73,11 @@ class OrderController extends StateNotifier<AsyncValue<CreateOrderResponse?>> {
     try {
       await _orderService.completeOrder(orderId);
       
-      // Refresh order history
+      // Refresh order history & detail
       _ref.invalidate(orderHistoryProvider(userId));
       _ref.invalidate(activeOrdersProvider(userId));
       _ref.invalidate(completedOrdersProvider(userId));
+      _ref.invalidate(orderDetailsProvider(orderId.toString()));
       _refreshPoints();
     } catch (e) {
       rethrow;
