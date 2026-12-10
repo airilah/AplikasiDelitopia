@@ -22,6 +22,8 @@ class AboutUsView extends ConsumerWidget {
     final isId = lang == AppLanguage.indonesia;
     final aboutContact = ref.watch(appAboutContactProvider).valueOrNull ??
         const AppAboutContactInfo();
+    final installedVersion = ref.watch(installedAppVersionProvider).valueOrNull ??
+        AppConstants.appVersion;
 
     return BackButtonWrapper(
       backRoute: '/navigation?index=4',
@@ -42,7 +44,7 @@ class AboutUsView extends ConsumerWidget {
         body: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildHero(context, isId),
+            _buildHero(context, isId, installedVersion),
             const SizedBox(height: 28),
             _buildAboutCard(isId),
             const SizedBox(height: 16),
@@ -72,7 +74,7 @@ class AboutUsView extends ConsumerWidget {
     );
   }
 
-  Widget _buildHero(BuildContext context, bool isId) {
+  Widget _buildHero(BuildContext context, bool isId, String installedVersion) {
     return Column(
       children: [
         Container(
@@ -106,7 +108,7 @@ class AboutUsView extends ConsumerWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Version ${AppConstants.appVersion}',
+          'Version $installedVersion',
           style: TextStyle(
             fontSize: 13,
             color: Colors.grey[600],

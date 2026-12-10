@@ -343,3 +343,15 @@ final appAboutContactProvider = FutureProvider<AppAboutContactInfo>((ref) async 
   }
 });
 
+/// Live installed app version from PackageInfo (falls back to AppConstants.appVersion)
+final installedAppVersionProvider = FutureProvider<String>((ref) async {
+  try {
+    final service = ref.watch(appUpdateServiceProvider);
+    final info = await service.getCurrentAppVersion();
+    final ver = (info['version'] as String?)?.trim() ?? '';
+    return ver.isNotEmpty ? ver : AppConstants.appVersion;
+  } catch (_) {
+    return AppConstants.appVersion;
+  }
+});
+

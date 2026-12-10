@@ -4,8 +4,8 @@ class AppConstants {
 
   // App Info
   static const String appName = 'Delitopia';
-  static const String appVersion = '2.1.9';
-  static const int appBuildNumber = 32;
+  static const String appVersion = '2.2.0';
+  static const int appBuildNumber = 33;
   static const String appTagline = 'Order Your Favorite Food';
   static const String playStorePackage = 'com.delitopia.softindo';
   static const String playStoreUrl =

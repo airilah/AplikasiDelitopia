@@ -39,7 +39,7 @@ class AppConfig {
   static bool get enableAnalytics => isProduction;
 
   /// App version
-  static const String appVersion = '2.1.9';
+  static const String appVersion = '2.2.0';
 
   /// Minimum supported app version
   static const String minSupportedVersion = '2.0.0';
